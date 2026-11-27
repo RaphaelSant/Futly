@@ -9,13 +9,9 @@ import {
 /** Mesma regra aplicada pela constraint `profiles_username_format` no banco. */
 export const USERNAME_REGEX = /^[a-z0-9_]{3,30}$/;
 
-export const usernameSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .regex(USERNAME_REGEX, {
-    error: 'Use de 3 a 30 caracteres: letras minúsculas, números ou _.',
-  });
+export const usernameSchema = z.string().trim().toLowerCase().regex(USERNAME_REGEX, {
+  error: 'Use de 3 a 30 caracteres: letras minúsculas, números ou _.',
+});
 
 /** Converte string vazia/undefined em null (campos opcionais de formulário). */
 function optionalField<T extends z.ZodType>(schema: T) {

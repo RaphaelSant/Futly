@@ -9,12 +9,12 @@ export const AVATAR_BUCKET = 'avatars';
 
 /** Erro de domínio com mensagem pronta para o usuário. */
 export class FutlyDataError extends Error {
-  constructor(
-    message: string,
-    readonly code?: string,
-  ) {
+  readonly code: string | undefined;
+
+  constructor(message: string, code?: string) {
     super(message);
     this.name = 'FutlyDataError';
+    this.code = code;
   }
 }
 

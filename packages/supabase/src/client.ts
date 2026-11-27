@@ -1,4 +1,8 @@
-import { createClient, type SupabaseClient, type SupabaseClientOptions } from '@supabase/supabase-js';
+import {
+  createClient,
+  type SupabaseClient,
+  type SupabaseClientOptions,
+} from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
 export type FutlyClient = SupabaseClient<Database>;
@@ -28,7 +32,9 @@ export function createFutlyClient({ url, anonKey, options }: FutlyClientConfig):
 /** Bloqueia o uso acidental da service_role/secret key em aplicações cliente. */
 export function assertNotPrivilegedKey(key: string): void {
   if (key.startsWith('sb_secret_')) {
-    throw new Error('Chave secreta do Supabase detectada no cliente. Use a chave publishable/anon.');
+    throw new Error(
+      'Chave secreta do Supabase detectada no cliente. Use a chave publishable/anon.',
+    );
   }
   const payload = decodeJwtPayload(key);
   if (payload && payload.role === 'service_role') {
@@ -43,7 +49,9 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
     const normalized = part.replace(/-/g, '+').replace(/_/g, '/');
     const json = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='));
     const parsed: unknown = JSON.parse(json);
-    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : null;
+    return typeof parsed === 'object' && parsed !== null
+      ? (parsed as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
