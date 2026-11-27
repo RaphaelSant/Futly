@@ -1,3 +1,8 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# Uma única cópia de React em todo o monorepo (React Native 0.88 exige 19.3.0).
+overrides:
+  react: 19.3.0
+  react-dom: 19.3.0

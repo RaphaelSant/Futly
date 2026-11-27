@@ -10,6 +10,7 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/dist/**',
       '**/.expo/**',
+      'apps/mobile/expo-env.d.ts',
       'packages/supabase/src/database.types.ts',
       'supabase/**',
       'docs/**',

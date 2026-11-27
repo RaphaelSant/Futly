@@ -27,7 +27,9 @@ export const signUpSchema = z
     email: emailSchema,
     password: passwordSchema,
     confirmPassword: z.string(),
-    acceptTerms: z.literal(true, { error: 'É necessário aceitar os termos de uso.' }),
+    acceptTerms: z
+      .boolean()
+      .refine((accepted) => accepted, { error: 'É necessário aceitar os termos de uso.' }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     error: 'As senhas não conferem.',
