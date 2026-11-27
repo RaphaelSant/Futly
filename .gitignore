@@ -1,0 +1,31 @@
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# Ambiente — nunca versionar segredos
+.env
+.env.*
+!.env.example
+
+# Expo
+.expo/
+apps/mobile/ios/
+apps/mobile/android/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Supabase
+supabase/.branches/
+supabase/.temp/
+
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea/

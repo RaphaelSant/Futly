@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+node_modules
+dist
+.expo
+supabase/.temp
+packages/supabase/src/database.types.ts
+docs/product
