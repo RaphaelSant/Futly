@@ -29,3 +29,6 @@ supabase/.temp/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Claude Code — configuração local
+.claude/settings.local.json
