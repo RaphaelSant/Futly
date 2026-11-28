@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(26);
 
 -- ---------------------------------------------------------------------
 -- Preparação: três usuários (A público, B privado, admin)
@@ -38,6 +38,22 @@ select matches(
   (select username from public.profiles where id = '33333333-3333-3333-3333-333333333333'),
   '^jogador_[a-f0-9]{12}$',
   'trigger gera username provisório válido'
+);
+
+-- Colisão de username provisório: UUIDs com os mesmos 12 primeiros hex
+insert into auth.users (id, email) values
+  ('44444444-4444-4444-0000-000000000001', 'c1@test.local'),
+  ('44444444-4444-4444-0000-000000000002', 'c2@test.local');
+select is(
+  (select count(distinct username) from public.profiles
+    where id in ('44444444-4444-4444-0000-000000000001', '44444444-4444-4444-0000-000000000002')),
+  2::bigint,
+  'trigger resolve colisão de username provisório'
+);
+select matches(
+  (select username from public.profiles where id = '44444444-4444-4444-0000-000000000002'),
+  '^jogador_[a-f0-9]{12}$',
+  'username provisório gerado após colisão é válido'
 );
 
 -- RLS habilitado

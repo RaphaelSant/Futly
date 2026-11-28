@@ -35,7 +35,8 @@ insert into public.user_roles (user_id, role) values ('<uuid-do-usuario>', 'admi
 ### `profiles`
 
 Criado automaticamente pelo trigger `on_auth_user_created` (`display_name` vem de
-`raw_user_meta_data.display_name`; username provisório `jogador_<12 hex>`).
+`raw_user_meta_data.display_name`; username provisório `jogador_<12 hex>` — os 12 primeiros hex do UUID; em caso de
+colisão, o trigger tenta novamente com 12 hex aleatórios).
 
 | Coluna               | Tipo                   | Notas                                                    |
 | -------------------- | ---------------------- | -------------------------------------------------------- |
