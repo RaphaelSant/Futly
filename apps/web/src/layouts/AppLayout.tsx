@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import { Button, Logo } from '../components/ui';
 import { useAuth } from '../features/auth/authContext';
+import { useIsAdmin } from '../features/billing/queries';
 import { useUnreadNotifications } from '../features/notifications/queries';
 import { OfflineBanner } from './OfflineBanner';
 
@@ -10,12 +11,14 @@ const memberNav = [
   { to: '/partidas/nova', label: 'Criar partida', end: true },
   { to: '/minhas-partidas', label: 'Minhas partidas', end: false },
   { to: '/rankings', label: 'Rankings', end: false },
+  { to: '/planos', label: 'PRO', end: false },
   { to: '/perfil', label: 'Perfil', end: false },
 ] as const;
 
 const guestNav = [
   { to: '/explorar', label: 'Explorar', end: false },
   { to: '/rankings', label: 'Rankings', end: false },
+  { to: '/planos', label: 'Planos', end: false },
 ] as const;
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -43,6 +46,7 @@ export function AppLayout() {
                   {item.label}
                 </NavLink>
               ))}
+              {user && <AdminLink />}
             </nav>
             {user && <NotificationBell />}
             {!isLoading &&
@@ -100,6 +104,16 @@ function NotificationBell() {
           {count > 9 ? '9+' : count}
         </span>
       )}
+    </NavLink>
+  );
+}
+
+function AdminLink() {
+  const admin = useIsAdmin();
+  if (!admin.data) return null;
+  return (
+    <NavLink to="/admin/planos" className={linkClass}>
+      Admin
     </NavLink>
   );
 }

@@ -3,7 +3,8 @@
 Plataforma de futebol recreativo: encontre partidas próximas, confirme presença, monte os times e
 registre seu histórico.
 
-> **Status:** Etapa 4 — Súmula e estatísticas (em validação). Etapas 1 a 3 concluídas.
+> **Status:** Etapa 5 — Monetização (Asaas Sandbox) em andamento. Etapas 1 a 4 concluídas.
+> Cobrança: veja [docs/BILLING.md](docs/BILLING.md).
 > Veja [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack

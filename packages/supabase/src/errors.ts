@@ -45,6 +45,8 @@ const DOMAIN_MESSAGES: Record<string, string> = {
   result_needs_two_teams: 'O placar só vale com exatamente 2 times montados.',
   profile_private: 'Este perfil é privado.',
   invalid_metric: 'Ranking inválido.',
+  match_limit_reached:
+    'Você atingiu o limite de partidas do plano Gratuito neste mês. Assine o PRO para criar mais.',
 };
 
 export function toDataError(

@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Alert, Button, Logo } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useMyProfile } from '@/features/matches/hooks';
+import { PlanStatusCard } from '@/features/matches/PlanStatusCard';
 import { PlayerStatsCard } from '@/features/matches/PlayerStatsCard';
 import { colors } from '@/theme/colors';
 
@@ -48,6 +49,7 @@ export default function HomeScreen() {
         )}
 
         {session && <PlayerStatsCard userId={session.user.id} />}
+        {session && <PlanStatusCard />}
 
         <Button title="Explorar partidas" onPress={() => router.push('/explorar')} />
         {session ? (

@@ -202,7 +202,20 @@ gols contra, canetas, canetas sofridas e defesas. Só escrita por
 O trigger `validate_match` só deixa a partida sair de/para `finished` quando a flag de transação
 `futly.trusted_status_change` está ligada (somente dentro de `finalize_match`/`reopen_match`).
 
-## Próximas tabelas (Etapa 5+)
+## Etapa 5 (migrations `20261130031047_billing` e `20261130031221_billing_entitlement_starts_on_payment`)
+
+Detalhes do fluxo e da configuração em [BILLING.md](BILLING.md).
+
+- `billing_plans`: leitura pública dos ativos; escrita só admin. `features.monthly_match_limit`
+  (nulo = sem limite) é aplicado pelo trigger `matches_enforce_creation_limit`.
+- `billing_checkouts`, `subscriptions`, `payments`, `user_entitlements`: o usuário lê os próprios;
+  escrita só pelo backend (service_role).
+- `payment_webhook_events`: único por `provider_event_id`; leitura só admin.
+- `asaas_customers`, `app_settings`: só backend/admin.
+- RPCs: `get_my_billing_status` (logado), `current_user_is_admin`, `process_asaas_event` e
+  `expire_billing_periods` (só service_role).
+
+## Próximas tabelas
 
 `reports`, conquistas (`achievements`). Monetização (Asaas): `billing_plans`, `asaas_customers`, `subscriptions`, `payments`,
 `payment_webhook_events`, `user_entitlements`.

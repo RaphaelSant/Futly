@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
+      asaas_customers: {
+        Row: {
+          asaas_customer_id: string
+          created_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          asaas_customer_id: string
+          created_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          asaas_customer_id?: string
+          created_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -44,6 +83,99 @@ export type Database = {
           id?: string
           new_values?: Json | null
           old_values?: Json | null
+        }
+        Relationships: []
+      }
+      billing_checkouts: {
+        Row: {
+          amount_cents: number
+          billing_cycle: Database["public"]["Enums"]["billing_cycle"]
+          checkout_url: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          plan_id: string
+          provider: string
+          provider_checkout_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          billing_cycle: Database["public"]["Enums"]["billing_cycle"]
+          checkout_url?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          plan_id: string
+          provider?: string
+          provider_checkout_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          billing_cycle?: Database["public"]["Enums"]["billing_cycle"]
+          checkout_url?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          plan_id?: string
+          provider?: string
+          provider_checkout_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      billing_plans: {
+        Row: {
+          benefits: string[]
+          billing_cycle: Database["public"]["Enums"]["billing_cycle"] | null
+          code: string
+          created_at: string
+          currency: string
+          description: string | null
+          features: Json
+          id: string
+          is_active: boolean
+          name: string
+          price_cents: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          benefits?: string[]
+          billing_cycle?: Database["public"]["Enums"]["billing_cycle"] | null
+          code: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          features?: Json
+          id?: string
+          is_active?: boolean
+          name: string
+          price_cents?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          benefits?: string[]
+          billing_cycle?: Database["public"]["Enums"]["billing_cycle"] | null
+          code?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          features?: Json
+          id?: string
+          is_active?: boolean
+          name?: string
+          price_cents?: number
+          sort_order?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -416,6 +548,99 @@ export type Database = {
           },
         ]
       }
+      payment_webhook_events: {
+        Row: {
+          attempts: number
+          error_message: string | null
+          event_type: string
+          id: string
+          payload: Json
+          processed_at: string | null
+          processing_status: string
+          provider: string
+          provider_event_id: string
+          provider_object_id: string | null
+          received_at: string
+        }
+        Insert: {
+          attempts?: number
+          error_message?: string | null
+          event_type: string
+          id?: string
+          payload: Json
+          processed_at?: string | null
+          processing_status?: string
+          provider?: string
+          provider_event_id: string
+          provider_object_id?: string | null
+          received_at?: string
+        }
+        Update: {
+          attempts?: number
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          processing_status?: string
+          provider?: string
+          provider_event_id?: string
+          provider_object_id?: string | null
+          received_at?: string
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          due_date: string | null
+          id: string
+          paid_at: string | null
+          payment_method: string | null
+          provider: string
+          provider_payment_id: string
+          refunded_at: string | null
+          status: string
+          subscription_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          due_date?: string | null
+          id?: string
+          paid_at?: string | null
+          payment_method?: string | null
+          provider?: string
+          provider_payment_id: string
+          refunded_at?: string | null
+          status: string
+          subscription_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          due_date?: string | null
+          id?: string
+          paid_at?: string | null
+          payment_method?: string | null
+          provider?: string
+          provider_payment_id?: string
+          refunded_at?: string | null
+          status?: string
+          subscription_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       player_match_stats: {
         Row: {
           assists: number
@@ -535,6 +760,54 @@ export type Database = {
           },
         ]
       }
+      subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          canceled_at: string | null
+          checkout_id: string | null
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          id: string
+          plan_id: string
+          provider: string
+          provider_subscription_id: string | null
+          status: Database["public"]["Enums"]["subscription_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean
+          canceled_at?: string | null
+          checkout_id?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          plan_id: string
+          provider?: string
+          provider_subscription_id?: string | null
+          status?: Database["public"]["Enums"]["subscription_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          canceled_at?: string | null
+          checkout_id?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          plan_id?: string
+          provider?: string
+          provider_subscription_id?: string | null
+          status?: Database["public"]["Enums"]["subscription_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       team_members: {
         Row: {
           created_at: string
@@ -626,6 +899,45 @@ export type Database = {
           created_at?: string
           granted_by?: string | null
           role?: Database["public"]["Enums"]["platform_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_entitlements: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          feature_key: string
+          id: string
+          source_id: string | null
+          source_type: string
+          starts_at: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          feature_key: string
+          id?: string
+          source_id?: string | null
+          source_type: string
+          starts_at?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          feature_key?: string
+          id?: string
+          source_id?: string | null
+          source_type?: string
+          starts_at?: string
+          status?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -812,6 +1124,8 @@ export type Database = {
         Args: { _match_id: string; _team_id?: string; _user_id: string }
         Returns: undefined
       }
+      current_user_is_admin: { Args: never; Returns: boolean }
+      expire_billing_periods: { Args: never; Returns: number }
       finalize_match: {
         Args: { _match_id: string; _team_a_score?: number; _team_b_score?: number }
         Returns: undefined
@@ -867,6 +1181,19 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      get_my_billing_status: {
+        Args: never
+        Returns: {
+          cancel_at_period_end: boolean
+          current_period_end: string
+          is_pro: boolean
+          pending_checkout_url: string
+          plan_code: string
+          plan_name: string
+          pro_expires_at: string
+          subscription_status: Database["public"]["Enums"]["subscription_status"]
+        }[]
       }
       get_player_history: {
         Args: { _limit?: number; _user_id: string }
@@ -930,6 +1257,7 @@ export type Database = {
         }[]
       }
       leave_match: { Args: { _match_id: string }; Returns: undefined }
+      process_asaas_event: { Args: { _event_id: string }; Returns: string }
       record_match_event: {
         Args: {
           _event_type: Database["public"]["Enums"]["match_event_type"]
@@ -1010,6 +1338,7 @@ export type Database = {
       }
     }
     Enums: {
+      billing_cycle: "monthly" | "yearly"
       dominant_foot: "right" | "left" | "both"
       match_event_type:
         | "goal"
@@ -1037,6 +1366,13 @@ export type Database = {
         | "checked_in"
         | "no_show"
       skill_level: "beginner" | "intermediate" | "advanced"
+      subscription_status:
+        | "pending"
+        | "active"
+        | "past_due"
+        | "canceled"
+        | "expired"
+        | "refunded"
       team_formation_method: "draw" | "arrival_order" | "manual"
     }
     CompositeTypes: {
@@ -1165,6 +1501,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      billing_cycle: ["monthly", "yearly"],
       dominant_foot: ["right", "left", "both"],
       match_event_type: [
         "goal",
@@ -1195,6 +1532,14 @@ export const Constants = {
         "no_show",
       ],
       skill_level: ["beginner", "intermediate", "advanced"],
+      subscription_status: [
+        "pending",
+        "active",
+        "past_due",
+        "canceled",
+        "expired",
+        "refunded",
+      ],
       team_formation_method: ["draw", "arrival_order", "manual"],
     },
   },

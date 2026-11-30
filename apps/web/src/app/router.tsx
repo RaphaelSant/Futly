@@ -16,6 +16,8 @@ const detail = () => import('../features/matches/MatchDetailPage');
 const form = () => import('../features/matches/MatchFormPage');
 const mine = () => import('../features/matches/MyMatchesPage');
 const rankings = () => import('../features/matches/RankingsPage');
+const plans = () => import('../features/billing/PlansPage');
+const adminPlans = () => import('../features/billing/AdminPlansPage');
 const notifications = () => import('../features/notifications/NotificationsPage');
 
 export const routes = [
@@ -44,12 +46,17 @@ export const routes = [
         lazy: () => detail().then((m) => ({ Component: m.MatchDetailPage })),
       },
       { path: '/rankings', lazy: () => rankings().then((m) => ({ Component: m.RankingsPage })) },
+      { path: '/planos', lazy: () => plans().then((m) => ({ Component: m.PlansPage })) },
       { path: '/convite/:token', lazy: () => detail().then((m) => ({ Component: m.InvitePage })) },
       {
         element: <RequireAuth />,
         children: [
           { path: '/', element: <HomePage /> },
           { path: '/perfil', element: <ProfilePage /> },
+          {
+            path: '/admin/planos',
+            lazy: () => adminPlans().then((m) => ({ Component: m.AdminPlansPage })),
+          },
           {
             path: '/notificacoes',
             lazy: () => notifications().then((m) => ({ Component: m.NotificationsPage })),

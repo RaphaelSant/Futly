@@ -470,6 +470,14 @@
     // },
   },
 
+  // Edge Functions do FUTLY. O webhook do Asaas não envia JWT do Supabase: a
+  // autenticação é o header asaas-access-token, validado no código. A
+  // conciliação aceita admin logado ou o segredo do agendamento (validados no código).
+  "functions": {
+    "asaas-webhook": { "verify_jwt": false },
+    "reconcile-asaas": { "verify_jwt": false },
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

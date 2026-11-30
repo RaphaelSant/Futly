@@ -66,10 +66,24 @@
 - [ ] Perfil público de jogador com estatísticas (hoje: só o próprio perfil e os rankings)
 - [ ] Validação do produto
 
-## Etapa 5 — Monetização (Asaas) e lançamento
+## Etapa 5 — Monetização (Asaas) e lançamento 🚧 (em andamento)
 
-Planos parametrizados, Edge Functions (`create-asaas-checkout`, `asaas-webhook`, ...), webhooks
-idempotentes, entitlements, homologação em Sandbox.
+- [x] Banco: `billing_plans`, `billing_checkouts`, `subscriptions`, `payments`,
+      `payment_webhook_events`, `user_entitlements`, `asaas_customers`, `app_settings`
+- [x] Processamento idempotente de webhooks no banco (`process_asaas_event`), tolerante à ordem dos
+      eventos; atraso com tolerância, cancelamento até o fim do período, estorno revoga
+- [x] Edge Functions publicadas: `create-asaas-checkout`, `asaas-webhook`, `cancel-subscription`,
+      `reconcile-asaas` (respondem `billing_not_configured` até os secrets serem cadastrados)
+- [x] Limite mensal de partidas do Gratuito no backend (configurável; hoje sem limite)
+- [x] Web: `/planos` (termos antes de contratar, retorno do checkout aguardando o webhook,
+      cancelamento) e `/admin/planos`; mobile mostra o status do plano
+- [x] Testes pgTAP (20 asserções em `006_billing.test.sql`) e de interface
+- [ ] Cadastrar os secrets do Sandbox e o webhook no Asaas (passo a passo em `docs/BILLING.md`)
+- [ ] Homologação de ponta a ponta no Sandbox (roteiro em `docs/BILLING.md`)
+- [ ] Agendar a conciliação (`reconcile-asaas`)
+- [ ] Recursos exclusivos do PRO (hoje o PRO só remove o limite, que está desligado)
+- [ ] Lançamento: termos de uso e política de privacidade, testes em aparelhos, monitoramento,
+      publicação web e lojas
 
 ## Decisões tomadas nesta etapa
 
@@ -127,6 +141,18 @@ idempotentes, entitlements, homologação em Sandbox.
 | 36  | Gol com "assistência de" conta a assistência; caneta "em quem" conta a sofrida | Um registro gera as duas estatísticas.            |
 | 37  | Rankings só com partidas públicas e perfis visíveis para quem consulta         | Privacidade (LGPD) e partidas privadas fora.      |
 | 38  | Aproveitamento = pontos ÷ (partidas com placar × 3), mínimo de 3 partidas      | Spec 7.8/7.9: denominador claro e amostra mínima. |
+
+## Decisões da Etapa 5
+
+| #   | Decisão                                                                         | Motivo                                                  |
+| --- | ------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 39  | Asaas Checkout hospedado, recorrente (mensal/anual), Pix e cartão               | Spec 3.7: o FUTLY não toca em dados de cartão nem CPF.  |
+| 40  | PRO a R$ 9,90/mês ou R$ 99,00/ano (editável em `/admin/planos`)                 | Definido pelo produto.                                  |
+| 41  | Gratuito sem limite de partidas por enquanto (`monthly_match_limit` nulo)       | Definido pelo produto; o limite já é aplicado no banco. |
+| 42  | PRO só com `PAYMENT_CONFIRMED`/`PAYMENT_RECEIVED`; retorno do checkout não vale | Spec 3.3/3.4.                                           |
+| 43  | Tolerância de atraso de 3 dias (`app_settings.billing.grace_days`)              | Spec 2: período configurável.                           |
+| 44  | Cancelar mantém o PRO até o fim do período pago; estorno revoga na hora         | Spec 2 e 3.7.                                           |
+| 45  | Mobile não vende assinatura; contratação só no web                              | Regras da App Store e do Google Play.                   |
 
 ## Decisões pendentes (seção 17 da especificação)
 

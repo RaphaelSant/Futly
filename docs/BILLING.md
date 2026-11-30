@@ -1,0 +1,86 @@
+# Cobrança (Asaas) — configuração e homologação
+
+O FUTLY cobra o PRO pelo **Asaas Checkout** (página hospedada pelo Asaas, Pix e cartão, cobrança
+recorrente mensal ou anual). Toda chamada ao Asaas acontece nas Edge Functions; a chave da API
+nunca vai para o web ou o app. O acesso PRO só é liberado quando o **webhook** confirma o
+pagamento.
+
+## Componentes
+
+| Peça                        | O que faz                                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------- |
+| `billing_plans`             | Planos e preços (editáveis em `/admin/planos`). Preço é copiado para a tentativa de checkout. |
+| `create-asaas-checkout`     | Valida o usuário e o plano no servidor, cria o checkout e devolve só a URL.                   |
+| `asaas-webhook`             | Valida o header `asaas-access-token`, grava o evento uma vez e processa.                      |
+| `process_asaas_event` (SQL) | Processamento transacional e idempotente; concede/remove o PRO.                               |
+| `cancel-subscription`       | Cancela no Asaas; o PRO segue até o fim do período pago.                                      |
+| `reconcile-asaas`           | Reprocessa falhas, confere assinaturas no Asaas e expira períodos.                            |
+| `user_entitlements`         | Fonte do "é PRO?" (`private.has_entitlement`).                                                |
+
+## Regras
+
+- **PRO só com pagamento confirmado** (`PAYMENT_CONFIRMED`/`PAYMENT_RECEIVED`). O retorno do
+  navegador (`/planos?checkout=sucesso`) só mostra "aguardando confirmação".
+- **Ordem dos eventos não é garantida.** Um pagamento que chega antes do vínculo do cliente fica
+  como `failed` e é reprocessado quando o `CHECKOUT_PAID` chega ou na conciliação.
+- **Idempotência:** `provider_event_id` é único; reprocessar um evento tratado não muda nada.
+- **Atraso** (`PAYMENT_OVERDUE`): status `past_due`; o PRO continua por `billing.grace_days` (3)
+  dias após o fim do período.
+- **Cancelamento** (`SUBSCRIPTION_DELETED`/`INACTIVATED`): PRO até `current_period_end`.
+- **Estorno/chargeback:** PRO revogado na hora.
+- **Payload mínimo:** o webhook guarda só ids, status, valores e datas (sem nome, CPF, e-mail ou
+  cartão).
+- **Mobile:** não vende assinatura (regras da App Store/Google Play); só mostra o status.
+
+## Ativar no Sandbox
+
+1. Crie a conta em <https://sandbox.asaas.com> e gere a **chave de API** (Integrações).
+2. Gere um token aleatório para o webhook, por exemplo `openssl rand -hex 32`.
+3. No Supabase, **Edge Functions → Secrets** (ou `npx supabase secrets set ...`), cadastre:
+
+   | Secret                         | Valor                                              |
+   | ------------------------------ | -------------------------------------------------- |
+   | `ASAAS_API_KEY`                | chave do Sandbox                                   |
+   | `ASAAS_BASE_URL`               | `https://api-sandbox.asaas.com/v3`                 |
+   | `ASAAS_WEBHOOK_TOKEN`          | o token do passo 2                                 |
+   | `APP_URL`                      | URL do web (ex.: `http://localhost:5173`)          |
+   | `RECONCILE_CRON_SECRET`        | outro token aleatório (para agendar a conciliação) |
+   | `ASAAS_CHECKOUT_BILLING_TYPES` | opcional; padrão `CREDIT_CARD,PIX`                 |
+
+4. No Asaas Sandbox, **Integrações → Webhooks**, crie um webhook:
+   - URL: `https://<projeto>.supabase.co/functions/v1/asaas-webhook`
+   - Token de autenticação: o mesmo `ASAAS_WEBHOOK_TOKEN`
+   - Envio: sequencial
+   - Eventos: `CHECKOUT_*`, `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED`, `PAYMENT_OVERDUE`,
+     `PAYMENT_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `PAYMENT_CHARGEBACK_DISPUTE`,
+     `PAYMENT_CREATED`, `PAYMENT_UPDATED`, `PAYMENT_DELETED`, `SUBSCRIPTION_DELETED`,
+     `SUBSCRIPTION_INACTIVATED`
+5. Agende a conciliação (ex.: a cada hora) com `POST .../functions/v1/reconcile-asaas` e o header
+   `x-cron-secret: <RECONCILE_CRON_SECRET>` (pg_cron + pg_net ou agendador externo).
+
+## Roteiro de homologação (spec 12)
+
+1. Assinar o PRO Mensal com Pix → PRO liberado só após o webhook.
+2. Assinar com cartão de teste do Sandbox.
+3. Abandonar o checkout até expirar → `CHECKOUT_EXPIRED`, nada liberado.
+4. Reenviar o mesmo webhook pelo painel do Asaas → sem duplicidade (`payments` e `subscriptions`).
+5. Cancelar em `/planos` → PRO até o fim do período.
+6. Simular atraso (cobrança vencida) → `past_due` e tolerância.
+7. Estornar a cobrança → PRO revogado.
+8. Desligar o webhook, pagar, religar e rodar a conciliação → evento recuperado.
+9. Conferir em `payment_webhook_events` (admin) se não há dados pessoais no payload.
+
+## Pontos a confirmar no Sandbox
+
+A documentação do Asaas não deixa claros estes detalhes; o código trata os dois cenários, mas
+vale conferir na primeira homologação:
+
+- Se `checkout.customer` vem preenchido no `CHECKOUT_PAID` (usado para ligar o cliente ao usuário).
+- Se `externalReference` do checkout é repassado às cobranças da assinatura.
+- Se Pix é aceito em checkout recorrente (senão, use `ASAAS_CHECKOUT_BILLING_TYPES=CREDIT_CARD`).
+- Se o item do checkout aceita a imagem padrão (1×1); senão defina `ASAAS_ITEM_IMAGE_BASE64`.
+
+## Produção
+
+Só depois de homologar tudo: nova chave de **Produção**, `ASAAS_BASE_URL=https://api.asaas.com/v3`,
+novo token de webhook e webhook cadastrado na conta de produção. Nunca reutilize chaves do Sandbox.
