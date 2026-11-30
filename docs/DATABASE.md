@@ -168,7 +168,41 @@ a ação não recebe aviso dela. Textos no horário de `America/Porto_Velho`.
 - SELECT/UPDATE: só as próprias; o cliente só escreve `read_at` (GRANT por coluna).
 - Na publicação `supabase_realtime` (o sino atualiza na hora).
 
-## Próximas tabelas (Etapa 4+)
+## Etapa 4 (migration `20261130025225_scoresheet_stats`)
 
-`match_events`, `match_results`, `player_statistics` (projeção recalculável), `reports`. Monetização (Asaas): `billing_plans`, `asaas_customers`, `subscriptions`, `payments`,
+### `match_events`
+
+Lances da súmula (`goal`, `assist`, `own_goal`, `nutmeg`, `nutmeg_suffered`, `save`) com
+`player_id`, `related_player_id` (gol: assistência; caneta: quem levou), `team_id` (time do jogador
+no registro) e `minute`. Nunca são apagados: `status = 'voided'` com `void_reason`. Leitura para
+usuários logados que veem a partida (`match_event_listings` traz os nomes). No Realtime.
+
+### `match_results`
+
+Um por partida: times, nomes (para visitantes verem o placar), placar, vencedor (nulo = empate),
+`has_result` (falso quando não havia 2 times), quem finalizou e `reopen_count`. Leitura pública
+para quem vê a partida.
+
+### `player_match_stats` (projeção)
+
+Por jogador e partida: time, resultado (`win`/`draw`/`loss`), pontos (3/1/0), gols, assistências,
+gols contra, canetas, canetas sofridas e defesas. Só escrita por
+`private.recalculate_match_stats`, que apaga e refaz (idempotente) ao finalizar ou reabrir.
+
+### RPCs
+
+| RPC                                       | Regra                                                                                   |
+| ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| `record_match_event` / `void_match_event` | Organizador/admin, depois do início e antes de encerrar; anular exige motivo            |
+| `finalize_match(match, a?, b?)`           | Placar obrigatório com 2 times; encerra, recalcula, audita e avisa (`result_published`) |
+| `reopen_match(match, motivo)`             | Volta a agendada para corrigir; apaga a projeção; audita                                |
+| `get_player_stats` / `get_player_history` | Respeitam a visibilidade do perfil e das partidas                                       |
+| `get_rankings(métrica, filtros)`          | Partidas públicas encerradas; perfis visíveis; aproveitamento com mínimo de partidas    |
+
+O trigger `validate_match` só deixa a partida sair de/para `finished` quando a flag de transação
+`futly.trusted_status_change` está ligada (somente dentro de `finalize_match`/`reopen_match`).
+
+## Próximas tabelas (Etapa 5+)
+
+`reports`, conquistas (`achievements`). Monetização (Asaas): `billing_plans`, `asaas_customers`, `subscriptions`, `payments`,
 `payment_webhook_events`, `user_entitlements`.

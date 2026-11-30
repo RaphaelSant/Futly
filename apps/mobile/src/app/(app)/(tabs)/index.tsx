@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Alert, Button, Logo } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useMyProfile } from '@/features/matches/hooks';
+import { PlayerStatsCard } from '@/features/matches/PlayerStatsCard';
 import { colors } from '@/theme/colors';
 
 export default function HomeScreen() {
@@ -41,11 +42,12 @@ export default function HomeScreen() {
             <Text style={styles.title}>E aí, {profile.data.display_name.split(' ')[0]}!</Text>
             <Text style={styles.muted}>@{profile.data.username}</Text>
             <Text style={[styles.muted, { marginTop: 12 }]}>
-              Encontre partidas perto de você ou organize a sua. Presença e estatísticas chegam nas
-              próximas etapas.
+              Encontre partidas perto de você, confirme presença ou organize a sua.
             </Text>
           </View>
         )}
+
+        {session && <PlayerStatsCard userId={session.user.id} />}
 
         <Button title="Explorar partidas" onPress={() => router.push('/explorar')} />
         {session ? (

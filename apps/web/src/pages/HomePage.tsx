@@ -14,8 +14,8 @@ export function HomePage() {
           {firstName ? `E aí, ${firstName}!` : 'E aí, craque!'}
         </h1>
         <p className="mt-2 max-w-xl text-text-secondary">
-          Encontre partidas perto de você ou organize a sua. Confirmação de presença e estatísticas
-          chegam nas próximas etapas.
+          Encontre partidas perto de você, confirme presença, organize a sua e acompanhe suas
+          estatísticas no perfil.
         </p>
       </section>
 

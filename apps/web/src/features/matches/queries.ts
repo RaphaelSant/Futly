@@ -1,6 +1,19 @@
 import type { MatchWrite, VenueCreate } from '@futly/shared';
-import type { TeamFormationMethod } from '@futly/shared';
+import type { RankingMetric, TeamFormationMethod } from '@futly/shared';
 import {
+  finalizeMatch,
+  getMatchResult,
+  getPlayerHistory,
+  getPlayerStats,
+  getRankings,
+  listMatchEvents,
+  listMatchPlayerStats,
+  recordMatchEvent,
+  reopenMatch,
+  subscribeToMatchEvents,
+  voidMatchEvent,
+  type RankingFilters,
+  type RecordEventInput,
   assignTeamMember,
   cancelMatch,
   generateTeams,
@@ -41,6 +54,13 @@ export const matchKeys = {
   participants: (id: string) => ['matches', 'participants', id] as const,
   teams: (id: string) => ['matches', 'teams', id] as const,
   registrations: (userId: string) => ['matches', 'registrations', userId] as const,
+  events: (id: string) => ['matches', 'events', id] as const,
+  result: (id: string) => ['matches', 'result', id] as const,
+  matchStats: (id: string) => ['matches', 'match-stats', id] as const,
+  playerStats: (userId: string) => ['matches', 'player-stats', userId] as const,
+  playerHistory: (userId: string) => ['matches', 'player-history', userId] as const,
+  rankings: (metric: RankingMetric, filters: RankingFilters) =>
+    ['matches', 'rankings', metric, filters] as const,
 };
 
 export function useMatchSearch(filters: MatchSearchFilters) {
@@ -208,4 +228,82 @@ export function useAssignTeamMember(matchId: string) {
   return useMatchMutation(({ userId, teamId }: { userId: string; teamId: string | null }) =>
     assignTeamMember(supabase, matchId, userId, teamId),
   );
+}
+
+// ---------------------------------------------------------------------------
+// Súmula, resultado, estatísticas e rankings (Etapa 4)
+// ---------------------------------------------------------------------------
+export function useMatchEvents(matchId: string, enabled: boolean) {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeToMatchEvents(supabase, matchId, () => {
+      void queryClient.invalidateQueries({ queryKey: matchKeys.events(matchId) });
+    });
+  }, [enabled, matchId, queryClient]);
+  return useQuery({
+    queryKey: matchKeys.events(matchId),
+    queryFn: () => listMatchEvents(supabase, matchId),
+    enabled,
+  });
+}
+
+export function useMatchResult(matchId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: matchKeys.result(matchId),
+    queryFn: () => getMatchResult(supabase, matchId),
+    enabled,
+  });
+}
+
+export function useMatchPlayerStats(matchId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: matchKeys.matchStats(matchId),
+    queryFn: () => listMatchPlayerStats(supabase, matchId),
+    enabled,
+  });
+}
+
+export function useRecordEvent(matchId: string) {
+  return useMatchMutation((input: RecordEventInput) => recordMatchEvent(supabase, matchId, input));
+}
+
+export function useVoidEvent() {
+  return useMatchMutation(({ eventId, reason }: { eventId: string; reason: string }) =>
+    voidMatchEvent(supabase, eventId, reason),
+  );
+}
+
+export function useFinalizeMatch(matchId: string) {
+  return useMatchMutation((score: { teamA: number; teamB: number } | null) =>
+    finalizeMatch(supabase, matchId, score),
+  );
+}
+
+export function useReopenMatch(matchId: string) {
+  return useMatchMutation((reason: string) => reopenMatch(supabase, matchId, reason));
+}
+
+export function usePlayerStats(userId: string | undefined) {
+  return useQuery({
+    queryKey: matchKeys.playerStats(userId ?? ''),
+    queryFn: () => getPlayerStats(supabase, userId ?? ''),
+    enabled: Boolean(userId),
+  });
+}
+
+export function usePlayerHistory(userId: string | undefined) {
+  return useQuery({
+    queryKey: matchKeys.playerHistory(userId ?? ''),
+    queryFn: () => getPlayerHistory(supabase, userId ?? ''),
+    enabled: Boolean(userId),
+  });
+}
+
+export function useRankings(metric: RankingMetric, filters: RankingFilters) {
+  return useQuery({
+    queryKey: matchKeys.rankings(metric, filters),
+    queryFn: () => getRankings(supabase, metric, filters),
+    placeholderData: keepPreviousData,
+  });
 }

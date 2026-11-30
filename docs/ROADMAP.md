@@ -48,10 +48,23 @@
 - [ ] Notificações por e-mail e push (Edge Function + Expo Notifications) e lembrete antes da partida
 - [ ] Validação do produto
 
-## Etapa 4 — Súmula e estatísticas
+## Etapa 4 — Súmula e estatísticas 🚧 (em validação)
 
-Eventos (`goal`, `assist`, `own_goal`, `nutmeg`, `nutmeg_suffered`, `save`), finalização idempotente,
-estatísticas recalculáveis (regras já em `packages/shared/src/rules/statistics.ts`), rankings.
+- [x] Banco: `match_events` (anulação com motivo, sem exclusão), `match_results`,
+      `player_match_stats` (projeção recalculável), RPCs `record_match_event`, `void_match_event`,
+      `finalize_match`, `reopen_match`, `get_player_stats`, `get_player_history`, `get_rankings`
+- [x] Finalização idempotente: recalcula a projeção da partida; correção exige reabrir com motivo
+- [x] Auditoria de lances, anulações, finalizações e reaberturas; aviso "Resultado publicado"
+- [x] Rankings: artilharia, assistências, vitórias, aproveitamento (mín. 3 partidas), canetas,
+      defesas; filtros por cidade, modalidade e período
+- [x] Web: súmula ao vivo (Realtime), placar sugerido pelos lances, encerrar/reabrir, resumo por
+      jogador, `/rankings`, estatísticas e histórico no perfil
+- [x] Mobile: súmula, encerrar/reabrir, aba Ranking e estatísticas na Início
+- [x] Testes pgTAP (25 asserções em `005_scoresheet_stats.test.sql`) e de interface
+- [ ] Vários jogos no mesmo dia (rodízio de times) — hoje o resultado é Time A x Time B
+- [ ] Jogadores sinalizarem divergência na súmula (pendência nº 7)
+- [ ] Perfil público de jogador com estatísticas (hoje: só o próprio perfil e os rankings)
+- [ ] Validação do produto
 
 ## Etapa 5 — Monetização (Asaas) e lançamento
 
@@ -101,6 +114,20 @@ idempotentes, entitlements, homologação em Sandbox.
 | 27  | Lista de nomes visível só para usuários logados; visitante vê a contagem  | Privacidade dos jogadores (LGPD).                |
 | 28  | Partida privada: entrar exige o token do convite                          | Quem não tem o link não se inscreve.             |
 
+## Decisões da Etapa 4 (propostas adotadas)
+
+| #   | Decisão                                                                        | Motivo                                            |
+| --- | ------------------------------------------------------------------------------ | ------------------------------------------------- |
+| 30  | Súmula registrada só pelo organizador (ou admin), a partir do início           | Pendência nº 6; não há co-organizador ainda.      |
+| 31  | Lances não exigem confirmação dos jogadores                                    | Pendência nº 7; divergência fica para depois.     |
+| 32  | Correção = anular com motivo; partida encerrada só muda reaberta               | Trilha de auditoria (spec 7.7 e 9.4).             |
+| 33  | Placar oficial informado pelo organizador (sugerido pelos gols da súmula)      | Nem todo gol é registrado numa pelada.            |
+| 34  | Resultado só com exatamente 2 times; senão, encerrada "sem placar"             | MVP; rodízio de times fica para depois.           |
+| 35  | Disputou = check-in, escalado ou com lance válido                              | Spec 12 ("presença validada") sem travar o fluxo. |
+| 36  | Gol com "assistência de" conta a assistência; caneta "em quem" conta a sofrida | Um registro gera as duas estatísticas.            |
+| 37  | Rankings só com partidas públicas e perfis visíveis para quem consulta         | Privacidade (LGPD) e partidas privadas fora.      |
+| 38  | Aproveitamento = pontos ÷ (partidas com placar × 3), mínimo de 3 partidas      | Spec 7.8/7.9: denominador claro e amostra mínima. |
+
 ## Decisões pendentes (seção 17 da especificação)
 
 1. Domínio definitivo.
@@ -108,8 +135,8 @@ idempotentes, entitlements, homologação em Sandbox.
 3. ~~Partidas públicas exigem login para visualizar?~~ → não (decisão 12).
 4. ~~Partidas privadas: link ou comunidade?~~ → link com token (decisão 13).
 5. ~~Check-in~~ → organizador (decisão 23).
-6. Quem registra eventos da súmula? (proposta MVP: organizador e co-organizadores).
-7. Eventos exigem confirmação dos jogadores? (proposta MVP: não; jogadores podem sinalizar divergência).
+6. ~~Quem registra a súmula~~ → organizador (decisão 30).
+7. ~~Eventos exigem confirmação?~~ → não (decisão 31); sinalizar divergência fica para depois.
 8. ~~Abandono de partida~~ → `no_show` no check-in (decisão 24).
 9. ~~Valor por participante~~ → só informativo (decisão 16).
 10. Provedor de mapas/geocodificação em produção (hoje: tiles OSM, sem geocodificação; o uso intenso

@@ -15,6 +15,7 @@ const explore = () => import('../features/matches/ExplorePage');
 const detail = () => import('../features/matches/MatchDetailPage');
 const form = () => import('../features/matches/MatchFormPage');
 const mine = () => import('../features/matches/MyMatchesPage');
+const rankings = () => import('../features/matches/RankingsPage');
 const notifications = () => import('../features/notifications/NotificationsPage');
 
 export const routes = [
@@ -42,6 +43,7 @@ export const routes = [
         path: '/partidas/:matchId',
         lazy: () => detail().then((m) => ({ Component: m.MatchDetailPage })),
       },
+      { path: '/rankings', lazy: () => rankings().then((m) => ({ Component: m.RankingsPage })) },
       { path: '/convite/:token', lazy: () => detail().then((m) => ({ Component: m.InvitePage })) },
       {
         element: <RequireAuth />,

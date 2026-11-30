@@ -44,6 +44,47 @@ export const MATCH_EVENT_TYPES = [
 ] as const;
 export type MatchEventType = (typeof MATCH_EVENT_TYPES)[number];
 
+export const MATCH_EVENT_TYPE_LABELS: Record<MatchEventType, string> = {
+  goal: 'Gol',
+  assist: 'Assistência',
+  own_goal: 'Gol contra',
+  nutmeg: 'Caneta',
+  nutmeg_suffered: 'Caneta sofrida',
+  save: 'Defesa',
+};
+
+export const MATCH_EVENT_TYPE_ICONS: Record<MatchEventType, string> = {
+  goal: '⚽',
+  assist: '🅰️',
+  own_goal: '🙈',
+  nutmeg: '🥜',
+  nutmeg_suffered: '😵',
+  save: '🧤',
+};
+
+/** Rankings: volume absoluto ou eficiência (aproveitamento, com amostra mínima). */
+export const RANKING_METRICS = [
+  'goals',
+  'assists',
+  'wins',
+  'win_rate',
+  'nutmegs',
+  'saves',
+] as const;
+export type RankingMetric = (typeof RANKING_METRICS)[number];
+
+export const RANKING_METRIC_LABELS: Record<RankingMetric, string> = {
+  goals: 'Artilharia',
+  assists: 'Assistências',
+  wins: 'Vitórias',
+  win_rate: 'Aproveitamento',
+  nutmegs: 'Canetas',
+  saves: 'Defesas',
+};
+
+/** Mínimo de partidas com resultado para entrar no ranking de aproveitamento. */
+export const MIN_MATCHES_FOR_WIN_RATE = 3;
+
 /** Visibilidade da partida. Privadas só abrem pelo link de convite. */
 export const MATCH_VISIBILITIES = ['public', 'private'] as const;
 export type MatchVisibility = (typeof MATCH_VISIBILITIES)[number];

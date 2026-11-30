@@ -18,6 +18,7 @@ import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router';
 import { Alert, Button, Card, Field, Input, Select, Skeleton, Textarea } from '../../components/ui';
 import { supabase } from '../../lib/supabase';
+import { PlayerStatsCard } from '../matches/PlayerStatsCard';
 import { useCities, useMyProfile, useUpdateMyProfile, useUploadAvatar } from './queries';
 
 export function ProfilePage() {
@@ -51,6 +52,7 @@ export function ProfilePage() {
         </Alert>
       )}
       <AvatarCard profile={profileQuery.data} />
+      <PlayerStatsCard userId={profileQuery.data.id} />
       <ProfileForm key={profileQuery.data.updated_at} profile={profileQuery.data} />
     </div>
   );

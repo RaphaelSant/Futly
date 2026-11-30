@@ -9,10 +9,14 @@ const memberNav = [
   { to: '/explorar', label: 'Explorar', end: false },
   { to: '/partidas/nova', label: 'Criar partida', end: true },
   { to: '/minhas-partidas', label: 'Minhas partidas', end: false },
+  { to: '/rankings', label: 'Rankings', end: false },
   { to: '/perfil', label: 'Perfil', end: false },
 ] as const;
 
-const guestNav = [{ to: '/explorar', label: 'Explorar', end: false }] as const;
+const guestNav = [
+  { to: '/explorar', label: 'Explorar', end: false },
+  { to: '/rankings', label: 'Rankings', end: false },
+] as const;
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `shrink-0 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${

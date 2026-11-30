@@ -110,6 +110,136 @@ export type Database = {
           },
         ]
       }
+      match_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          event_type: Database["public"]["Enums"]["match_event_type"]
+          id: string
+          match_id: string
+          minute: number | null
+          player_id: string
+          related_player_id: string | null
+          status: string
+          team_id: string | null
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          event_type: Database["public"]["Enums"]["match_event_type"]
+          id?: string
+          match_id: string
+          minute?: number | null
+          player_id: string
+          related_player_id?: string | null
+          status?: string
+          team_id?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          event_type?: Database["public"]["Enums"]["match_event_type"]
+          id?: string
+          match_id?: string
+          minute?: number | null
+          player_id?: string
+          related_player_id?: string | null
+          status?: string
+          team_id?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_events_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "match_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_events_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_events_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_results: {
+        Row: {
+          finalized_at: string
+          finalized_by: string | null
+          has_result: boolean
+          match_id: string
+          reopen_count: number
+          team_a_id: string | null
+          team_a_name: string | null
+          team_a_score: number | null
+          team_b_id: string | null
+          team_b_name: string | null
+          team_b_score: number | null
+          winner_team_id: string | null
+        }
+        Insert: {
+          finalized_at?: string
+          finalized_by?: string | null
+          has_result: boolean
+          match_id: string
+          reopen_count?: number
+          team_a_id?: string | null
+          team_a_name?: string | null
+          team_a_score?: number | null
+          team_b_id?: string | null
+          team_b_name?: string | null
+          team_b_score?: number | null
+          winner_team_id?: string | null
+        }
+        Update: {
+          finalized_at?: string
+          finalized_by?: string | null
+          has_result?: boolean
+          match_id?: string
+          reopen_count?: number
+          team_a_id?: string | null
+          team_a_name?: string | null
+          team_a_score?: number | null
+          team_b_id?: string | null
+          team_b_name?: string | null
+          team_b_score?: number | null
+          winner_team_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_results_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "match_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_results_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_participants: {
         Row: {
           cancelled_at: string | null
@@ -279,6 +409,63 @@ export type Database = {
           },
           {
             foreignKeyName: "notifications_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_match_stats: {
+        Row: {
+          assists: number
+          goals: number
+          match_id: string
+          nutmegs: number
+          nutmegs_suffered: number
+          outcome: string | null
+          own_goals: number
+          points: number
+          saves: number
+          team_id: string | null
+          user_id: string
+        }
+        Insert: {
+          assists?: number
+          goals?: number
+          match_id: string
+          nutmegs?: number
+          nutmegs_suffered?: number
+          outcome?: string | null
+          own_goals?: number
+          points?: number
+          saves?: number
+          team_id?: string | null
+          user_id: string
+        }
+        Update: {
+          assists?: number
+          goals?: number
+          match_id?: string
+          nutmegs?: number
+          nutmegs_suffered?: number
+          outcome?: string | null
+          own_goals?: number
+          points?: number
+          saves?: number
+          team_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_match_stats_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "match_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_match_stats_match_id_fkey"
             columns: ["match_id"]
             isOneToOne: false
             referencedRelation: "matches"
@@ -504,6 +691,38 @@ export type Database = {
       }
     }
     Views: {
+      match_event_listings: {
+        Row: {
+          created_at: string | null
+          event_type: Database["public"]["Enums"]["match_event_type"] | null
+          id: string | null
+          match_id: string | null
+          minute: number | null
+          player_id: string | null
+          player_name: string | null
+          related_player_id: string | null
+          related_player_name: string | null
+          status: string | null
+          team_id: string | null
+          void_reason: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_events_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "match_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_events_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_listings: {
         Row: {
           capacity: number | null
@@ -593,6 +812,10 @@ export type Database = {
         Args: { _match_id: string; _team_id?: string; _user_id: string }
         Returns: undefined
       }
+      finalize_match: {
+        Args: { _match_id: string; _team_a_score?: number; _team_b_score?: number }
+        Returns: undefined
+      }
       generate_teams: {
         Args: {
           _match_id: string
@@ -645,6 +868,59 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_player_history: {
+        Args: { _limit?: number; _user_id: string }
+        Returns: {
+          assists: number
+          city_name: string
+          goals: number
+          match_id: string
+          modality: Database["public"]["Enums"]["match_modality"]
+          outcome: string
+          saves: number
+          starts_at: string
+          team_a_name: string
+          team_a_score: number
+          team_b_name: string
+          team_b_score: number
+          team_name: string
+          title: string
+        }[]
+      }
+      get_player_stats: {
+        Args: { _user_id: string }
+        Returns: {
+          assists: number
+          draws: number
+          goals: number
+          losses: number
+          matches_played: number
+          matches_with_result: number
+          nutmegs: number
+          nutmegs_suffered: number
+          own_goals: number
+          points: number
+          saves: number
+          wins: number
+        }[]
+      }
+      get_rankings: {
+        Args: {
+          _city_id?: string
+          _from?: string
+          _limit?: number
+          _metric: string
+          _min_matches?: number
+          _modality?: Database["public"]["Enums"]["match_modality"]
+          _to?: string
+        }
+        Returns: {
+          display_name: string
+          matches_played: number
+          user_id: string
+          value: number
+        }[]
+      }
       is_username_available: { Args: { _username: string }; Returns: boolean }
       join_match: {
         Args: { _invite_token?: string; _match_id: string }
@@ -654,6 +930,17 @@ export type Database = {
         }[]
       }
       leave_match: { Args: { _match_id: string }; Returns: undefined }
+      record_match_event: {
+        Args: {
+          _event_type: Database["public"]["Enums"]["match_event_type"]
+          _match_id: string
+          _minute?: number
+          _player_id: string
+          _related_player_id?: string
+        }
+        Returns: string
+      }
+      reopen_match: { Args: { _match_id: string; _reason: string }; Returns: undefined }
       search_matches: {
         Args: {
           _city_id?: string
@@ -717,9 +1004,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      void_match_event: {
+        Args: { _event_id: string; _reason: string }
+        Returns: undefined
+      }
     }
     Enums: {
       dominant_foot: "right" | "left" | "both"
+      match_event_type:
+        | "goal"
+        | "assist"
+        | "own_goal"
+        | "nutmeg"
+        | "nutmeg_suffered"
+        | "save"
       match_modality: "society" | "futsal" | "field" | "beach"
       match_status: "scheduled" | "cancelled" | "finished"
       match_visibility: "public" | "private"
@@ -868,6 +1166,14 @@ export const Constants = {
   public: {
     Enums: {
       dominant_foot: ["right", "left", "both"],
+      match_event_type: [
+        "goal",
+        "assist",
+        "own_goal",
+        "nutmeg",
+        "nutmeg_suffered",
+        "save",
+      ],
       match_modality: ["society", "futsal", "field", "beach"],
       match_status: ["scheduled", "cancelled", "finished"],
       match_visibility: ["public", "private"],

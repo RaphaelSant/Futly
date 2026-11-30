@@ -35,6 +35,16 @@ const DOMAIN_MESSAGES: Record<string, string> = {
   invalid_team_count: 'Escolha de 2 a 8 times.',
   not_enough_players: 'Não há jogadores suficientes para essa quantidade de times.',
   team_not_found: 'Time não encontrado.',
+  match_not_started: 'A súmula abre no horário de início da partida.',
+  match_finished: 'Partida encerrada. Reabra para corrigir a súmula.',
+  match_not_finished: 'A partida ainda não foi encerrada.',
+  event_not_found: 'Lance não encontrado ou já anulado.',
+  reason_required: 'Informe o motivo (pelo menos 3 caracteres).',
+  score_required: 'Informe o placar dos dois times.',
+  invalid_score: 'Placar inválido (0 a 99).',
+  result_needs_two_teams: 'O placar só vale com exatamente 2 times montados.',
+  profile_private: 'Este perfil é privado.',
+  invalid_metric: 'Ranking inválido.',
 };
 
 export function toDataError(

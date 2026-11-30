@@ -5,6 +5,7 @@ import { Alert, Button, Card, Skeleton } from '../../components/ui';
 import { useAuth } from '../auth/authContext';
 import { MatchDetails, ShareLink } from './components';
 import { RosterSection } from './RosterSection';
+import { ScoresheetSection } from './ScoresheetSection';
 import { useCancelMatch, useInviteToken, useMatch, useMatchByInvite } from './queries';
 
 function DetailSkeleton() {
@@ -100,7 +101,12 @@ function MatchView({ match, inviteToken }: { match: MatchListing; inviteToken?: 
     <MatchDetails
       match={match}
       actions={isOrganizer ? <OrganizerPanel match={match} /> : null}
-      roster={<RosterSection match={match} inviteToken={inviteToken} />}
+      roster={
+        <>
+          <ScoresheetSection match={match} />
+          <RosterSection match={match} inviteToken={inviteToken} />
+        </>
+      }
     />
   );
 }

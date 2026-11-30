@@ -41,6 +41,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="ranking"
+        options={{
+          title: 'Ranking',
+          tabBarIcon: ({ focused }) => <TabIcon glyph="🏆" focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
         name="avisos"
         options={{
           title: 'Avisos',

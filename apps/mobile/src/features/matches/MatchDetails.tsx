@@ -27,6 +27,7 @@ import { MatchBadges } from './components';
 import { useCancelMatch, useInviteToken } from './hooks';
 import { VenueMap } from './MatchesMap';
 import { RosterSection } from './RosterSection';
+import { ScoresheetSection } from './ScoresheetSection';
 
 /** URL pública do web, usada nos links compartilhados. Sem ela, usa o deep link do app. */
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/$/, '');
@@ -196,6 +197,7 @@ export function MatchDetails({
         </Section>
       )}
 
+      <ScoresheetSection match={match} />
       <RosterSection match={match} inviteToken={inviteToken} />
     </ScrollView>
   );
