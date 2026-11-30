@@ -23,7 +23,17 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-router", "expo-status-bar", "expo-sqlite"],
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-sqlite",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O FUTLY usa sua localização só quando você toca em \"Perto de mim\", para mostrar partidas próximas. Ela não é salva."
+        }
+      ]
+    ],
     "scheme": "futly",
     "backgroundColor": "#101713",
     "experiments": {

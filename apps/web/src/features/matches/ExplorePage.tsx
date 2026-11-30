@@ -1,10 +1,13 @@
 import {
   MATCH_MODALITIES,
+  MATCH_PERIOD_LABELS,
   MATCH_MODALITY_LABELS,
   SEARCH_RADII_KM,
   SKILL_LEVELS,
   SKILL_LEVEL_LABELS,
+  periodEnd,
   type MatchModality,
+  type MatchPeriod,
   type SkillLevel,
 } from '@futly/shared';
 import type { MatchSearchFilters } from '@futly/supabase';
@@ -18,21 +21,8 @@ import { MatchCard, MatchListSkeleton } from './components';
 import { MatchesMap } from './map';
 import { useMatchSearch } from './queries';
 
-const PERIODS = {
-  all: 'Qualquer data',
-  today: 'Hoje',
-  week: 'Próximos 7 dias',
-  month: 'Próximos 30 dias',
-} as const;
-type Period = keyof typeof PERIODS;
-
-function periodRange(period: Period): { from?: string; to?: string } {
-  if (period === 'all') return {};
-  const end = new Date();
-  if (period === 'today') end.setHours(23, 59, 59, 999);
-  else end.setDate(end.getDate() + (period === 'week' ? 7 : 30));
-  return { to: end.toISOString() };
-}
+const PERIODS = MATCH_PERIOD_LABELS;
+type Period = MatchPeriod;
 
 function isOneOf<T extends string>(values: readonly T[], value: string | null): value is T {
   return value !== null && (values as readonly string[]).includes(value);
@@ -61,14 +51,13 @@ export function ExplorePage() {
   const userLocation = geo.state.status === 'success' ? geo.state.coords : undefined;
 
   const filters = useMemo<MatchSearchFilters>(() => {
-    const range = periodRange(period);
     return {
       ...(userLocation
         ? { latitude: userLocation.latitude, longitude: userLocation.longitude, radiusKm }
         : { cityId: cityId || undefined }),
       modality: modality || undefined,
       skillLevel: skillLevel || undefined,
-      to: range.to,
+      to: periodEnd(period),
     };
   }, [userLocation, radiusKm, cityId, modality, skillLevel, period]);
 

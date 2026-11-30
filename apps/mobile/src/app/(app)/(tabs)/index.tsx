@@ -1,4 +1,5 @@
 import { getMyProfile, type Profile } from '@futly/supabase';
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,6 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { colors } from '@/theme/colors';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const { session, signOut } = useAuth();
   const userId = session?.user.id;
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -48,10 +50,11 @@ export default function HomeScreen() {
             <Text style={styles.title}>E aí, {profile.display_name.split(' ')[0]}!</Text>
             <Text style={styles.muted}>@{profile.username}</Text>
             <Text style={[styles.muted, { marginTop: 12 }]}>
-              Partidas, presença e estatísticas chegam nas próximas etapas.
+              Encontre partidas perto de você. Presença e estatísticas chegam nas próximas etapas.
             </Text>
           </View>
         ) : null}
+        <Button title="Explorar partidas" onPress={() => router.push('/explorar')} />
         <Button title="Sair" variant="secondary" onPress={() => void signOut()} />
       </View>
     </SafeAreaView>

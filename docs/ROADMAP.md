@@ -19,7 +19,12 @@
 - [x] Web: explorar com mapa (Leaflet + OSM) e lista, filtros (cidade, raio, data, modalidade,
       nível), "perto de mim", detalhe, criar/editar/cancelar partida, cadastro de local com mapa,
       link de compartilhamento e convite para partida privada, "Minhas partidas"
-- [ ] Mobile: lista, detalhe e mapa de partidas
+- [x] Mobile: abas (Início, Explorar, Minhas), lista e mapa (`react-native-maps`), filtros e
+      "perto de mim" (`expo-location`), detalhe, compartilhar link, cancelar, deep link
+      `futly://convite/<token>`
+- [ ] Mobile: criar/editar partida e cadastrar local (hoje só pela web)
+- [ ] Mobile: explorar sem login (hoje o app exige login; a web já é pública)
+- [ ] Build de loja Android: chave do Google Maps no plugin `react-native-maps` (Expo Go não precisa)
 - [ ] Validação do produto
 
 ## Etapa 3 — Inscrições e equipes
