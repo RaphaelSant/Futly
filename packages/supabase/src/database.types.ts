@@ -77,13 +77,7 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "has_role":
-{ Args: { "_role": Database["public"]['Enums']["platform_role"] }; Returns: boolean
-                           },
-"is_admin":
-{ Args: Record<PropertyKey, never>; Returns: boolean
-                           },
-"is_username_available":
+            "is_username_available":
 { Args: { "_username": string }; Returns: boolean
                            }
           }

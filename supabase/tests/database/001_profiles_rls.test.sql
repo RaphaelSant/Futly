@@ -143,7 +143,7 @@ select throws_ok(
   $$ insert into public.user_roles (user_id, role) values ('11111111-1111-1111-1111-111111111111', 'admin') $$,
   '42501', null, 'usuário não concede papel admin a si mesmo'
 );
-select is(public.is_admin(), false, 'usuário comum não é admin');
+select is(private.is_admin(), false, 'usuário comum não é admin');
 select is(public.is_username_available('jogador_a'), true, 'username livre está disponível');
 
 -- ---------------------------------------------------------------------
@@ -151,7 +151,7 @@ select is(public.is_username_available('jogador_a'), true, 'username livre está
 -- ---------------------------------------------------------------------
 set local request.jwt.claims = '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}';
 
-select is(public.is_admin(), true, 'admin é reconhecido por user_roles');
+select is(private.is_admin(), true, 'admin é reconhecido por user_roles');
 select is(
   (select count(*)::int from public.profiles),
   3,

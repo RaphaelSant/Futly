@@ -24,7 +24,9 @@ Cidades suportadas (multi-cidade desde o início). Leitura pública das ativas; 
 Papéis administrativos (`admin`, `moderator`). **Sem policies de escrita**: só `service_role` ou SQL
 administrativo concede papéis. Usuário lê os próprios papéis; admin lê todos.
 
-Funções: `has_role(platform_role)` e `is_admin()` (SECURITY DEFINER, `search_path` vazio).
+Funções: `private.has_role(platform_role)` e `private.is_admin()` (SECURITY DEFINER, `search_path`
+vazio). Ficam no schema `private`, que não é exposto pela API (`/rest/v1/rpc`), e servem apenas às
+policies de RLS. Helpers de policy novos devem ir para `private`, não para `public`.
 
 Conceder admin localmente:
 
