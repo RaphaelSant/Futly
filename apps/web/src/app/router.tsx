@@ -15,6 +15,7 @@ const explore = () => import('../features/matches/ExplorePage');
 const detail = () => import('../features/matches/MatchDetailPage');
 const form = () => import('../features/matches/MatchFormPage');
 const mine = () => import('../features/matches/MyMatchesPage');
+const notifications = () => import('../features/notifications/NotificationsPage');
 
 export const routes = [
   {
@@ -47,6 +48,10 @@ export const routes = [
         children: [
           { path: '/', element: <HomePage /> },
           { path: '/perfil', element: <ProfilePage /> },
+          {
+            path: '/notificacoes',
+            lazy: () => notifications().then((m) => ({ Component: m.NotificationsPage })),
+          },
           {
             path: '/minhas-partidas',
             lazy: () => mine().then((m) => ({ Component: m.MyMatchesPage })),

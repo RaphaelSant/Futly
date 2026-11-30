@@ -159,8 +159,16 @@ FK composta `(team_id, match_id) → teams(id, match_id)` garante que o time é 
 - `search_matches` ganhou `_only_available`.
 - Publicação `supabase_realtime`: `match_participants` e `team_members` (respeita RLS).
 
+### `notifications` (migration `20261130023412_notifications`)
+
+Avisos persistentes por usuário: `promoted_from_waitlist`, `match_updated`, `match_cancelled`,
+`teams_ready`. Criados só por triggers (`match_participants`, `matches`, `team_members`); quem fez
+a ação não recebe aviso dela. Textos no horário de `America/Porto_Velho`.
+
+- SELECT/UPDATE: só as próprias; o cliente só escreve `read_at` (GRANT por coluna).
+- Na publicação `supabase_realtime` (o sino atualiza na hora).
+
 ## Próximas tabelas (Etapa 4+)
 
-`match_events`, `match_results`, `player_statistics` (projeção recalculável), `notifications`,
-`reports`. Monetização (Asaas): `billing_plans`, `asaas_customers`, `subscriptions`, `payments`,
+`match_events`, `match_results`, `player_statistics` (projeção recalculável), `reports`. Monetização (Asaas): `billing_plans`, `asaas_customers`, `subscriptions`, `payments`,
 `payment_webhook_events`, `user_entitlements`.

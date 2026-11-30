@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import { Button, Logo } from '../components/ui';
 import { useAuth } from '../features/auth/authContext';
+import { useUnreadNotifications } from '../features/notifications/queries';
 import { OfflineBanner } from './OfflineBanner';
 
 const memberNav = [
@@ -39,6 +40,7 @@ export function AppLayout() {
                 </NavLink>
               ))}
             </nav>
+            {user && <NotificationBell />}
             {!isLoading &&
               (user ? (
                 <Button variant="ghost" onClick={() => void signOut()} className="ml-1 shrink-0">
@@ -67,5 +69,33 @@ export function AppLayout() {
         FUTLY · by Techsolv
       </footer>
     </div>
+  );
+}
+
+function NotificationBell() {
+  const unread = useUnreadNotifications();
+  const count = unread.data ?? 0;
+  return (
+    <NavLink
+      to="/notificacoes"
+      aria-label={count > 0 ? `Notificações: ${count} não lidas` : 'Notificações'}
+      className={({ isActive }) =>
+        `relative ml-1 inline-flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
+          isActive ? 'text-primary' : 'text-text-secondary hover:text-text-primary'
+        }`
+      }
+    >
+      <span aria-hidden className="text-lg">
+        🔔
+      </span>
+      {count > 0 && (
+        <span
+          aria-hidden
+          className="absolute top-0.5 right-0.5 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 font-black text-on-primary"
+        >
+          {count > 9 ? '9+' : count}
+        </span>
+      )}
+    </NavLink>
   );
 }

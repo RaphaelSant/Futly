@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Text } from 'react-native';
+import { useUnreadNotifications } from '@/features/notifications/hooks';
 import { colors } from '@/theme/colors';
 
 function TabIcon({ glyph, focused }: { glyph: string; focused: boolean }) {
@@ -7,6 +8,7 @@ function TabIcon({ glyph, focused }: { glyph: string; focused: boolean }) {
 }
 
 export default function TabsLayout() {
+  const unread = useUnreadNotifications().data ?? 0;
   return (
     <Tabs
       screenOptions={{
@@ -36,6 +38,15 @@ export default function TabsLayout() {
         options={{
           title: 'Minhas',
           tabBarIcon: ({ focused }) => <TabIcon glyph="⚽" focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
+        name="avisos"
+        options={{
+          title: 'Avisos',
+          tabBarBadge: unread > 0 ? (unread > 9 ? '9+' : unread) : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.primary, color: colors.onPrimary },
+          tabBarIcon: ({ focused }) => <TabIcon glyph="🔔" focused={focused} />,
         }}
       />
     </Tabs>

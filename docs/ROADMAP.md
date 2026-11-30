@@ -42,8 +42,10 @@
 - [x] Web e mobile: confirmar presença, desistir, lista de espera, check-in, montar e ajustar times,
       "Vou jogar" em Minhas partidas, filtro "só com vaga"
 - [x] Testes pgTAP (32 asserções em `003_registrations_teams.test.sql`) e testes de interface
-- [ ] Notificações (promoção da lista de espera, alteração e cancelamento) — hoje o jogador vê a
-      mudança ao abrir a partida, ou na hora se estiver com a tela aberta (Realtime)
+- [x] Notificações dentro do app (tabela `notifications` + Realtime): promoção da lista de espera,
+      partida alterada (horário/local), cancelada e times definidos. Sino com contador no web, aba
+      "Avisos" no mobile. Testes pgTAP (12 asserções em `004_notifications.test.sql`)
+- [ ] Notificações por e-mail e push (Edge Function + Expo Notifications) e lembrete antes da partida
 - [ ] Validação do produto
 
 ## Etapa 4 — Súmula e estatísticas
