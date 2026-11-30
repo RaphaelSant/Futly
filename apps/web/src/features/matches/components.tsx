@@ -1,6 +1,7 @@
 import {
   MATCH_MODALITY_LABELS,
   MATCH_STATUS_LABELS,
+  REGISTRATION_STATUS_LABELS,
   SKILL_LEVEL_LABELS,
   TEAM_FORMATION_METHOD_LABELS,
   distanceKm,
@@ -84,7 +85,12 @@ export function MatchCard({
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         <Badge tone="primary">{MATCH_MODALITY_LABELS[match.modality]}</Badge>
-        <Badge>{match.capacity} vagas</Badge>
+        <Badge tone={match.confirmed_count >= match.capacity ? 'danger' : 'neutral'}>
+          {match.confirmed_count}/{match.capacity} vagas
+        </Badge>
+        {match.my_status && match.my_status !== 'cancelled' && (
+          <Badge tone="primary">{REGISTRATION_STATUS_LABELS[match.my_status]}</Badge>
+        )}
         <Badge>
           {match.skill_level ? SKILL_LEVEL_LABELS[match.skill_level] : 'Todos os níveis'}
         </Badge>
@@ -108,7 +114,15 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Conteúdo completo da partida (detalhe e convite). */
-export function MatchDetails({ match, actions }: { match: MatchListing; actions?: ReactNode }) {
+export function MatchDetails({
+  match,
+  actions,
+  roster,
+}: {
+  match: MatchListing;
+  actions?: ReactNode;
+  roster?: ReactNode;
+}) {
   const { venue_latitude: lat, venue_longitude: lng } = match;
   const mapsUrl = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
   return (
@@ -160,12 +174,7 @@ export function MatchDetails({ match, actions }: { match: MatchListing; actions?
               <p className="mt-2 text-sm whitespace-pre-line text-text-secondary">{match.rules}</p>
             </Card>
           )}
-          <Card className="border-dashed">
-            <h2 className="text-lg font-bold">Confirmar presença</h2>
-            <p className="mt-1 text-sm text-text-secondary">
-              Inscrições, lista de espera e check-in chegam na próxima etapa do FUTLY.
-            </p>
-          </Card>
+          {roster}
         </div>
 
         <Card className="flex flex-col gap-3 self-start overflow-hidden p-0 sm:p-0">

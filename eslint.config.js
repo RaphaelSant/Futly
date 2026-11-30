@@ -27,6 +27,11 @@ export default tseslint.config(
     },
   },
   {
+    // Arquivos de configuração em CommonJS (ex.: apps/mobile/app.config.js).
+    files: ['apps/mobile/app.config.js'],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
+  },
+  {
     files: ['apps/web/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {

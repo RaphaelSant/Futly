@@ -32,12 +32,11 @@ function RootNavigator() {
         contentStyle: { backgroundColor: colors.background },
       }}
     >
-      {/* Guards só controlam a navegação; a autorização real é o RLS no banco. */}
-      <Stack.Protected guard={Boolean(session)}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
+      {/* (app) abre para visitantes; telas que exigem login ficam protegidas no layout dele.
+          Guards só controlam a navegação; a autorização real é o RLS no banco. */}
+      <Stack.Screen name="(app)" />
       <Stack.Protected guard={!session}>
-        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>
   );

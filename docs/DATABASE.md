@@ -118,9 +118,49 @@ Cliente não escreve; só admin lê.
 `search_matches` filtra partidas públicas agendadas por raio (`ST_DWithin`, 1–200 km), cidade,
 modalidade, nível e período; também é SECURITY INVOKER.
 
-## Próximas tabelas (Etapa 3+)
+## Etapa 3 (migration `20261130021928_registrations_teams`)
 
-`match_participants` (único em `match_id, user_id`, inscrição via RPC transacional), `teams`,
-`team_members`, `match_events`, `match_results`, `player_statistics` (projeção recalculável),
-`notifications`, `reports`. Monetização (Asaas): `billing_plans`, `asaas_customers`,
-`subscriptions`, `payments`, `payment_webhook_events`, `user_entitlements`.
+### `match_participants`
+
+Uma linha por jogador e partida (`UNIQUE (match_id, user_id)`). `status`: `confirmed`,
+`waitlisted`, `cancelled`, `checked_in`, `no_show`. Guarda `confirmed_at`, `waitlisted_at`
+(ordem da fila), `cancelled_at`, `check_in_at` e `checked_in_by`.
+
+- SELECT: usuários logados que podem ver a partida (`private.can_view_match`). Visitante não vê
+  nomes; a contagem vem em `match_listings`.
+- Sem escrita direta: tudo passa pelas RPCs abaixo.
+- Participante passa a ver a partida privada em que está inscrito (policy de `matches`).
+
+### RPCs (SECURITY DEFINER, só `authenticated`)
+
+Todas travam a linha da partida (`SELECT ... FOR UPDATE`) e levantam `FUTLY:<código>`.
+
+| RPC                                             | Regra                                                                                          |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `join_match(match, token?)`                     | Até o início; confirma se houver vaga, senão lista de espera; idempotente; privada exige token |
+| `leave_match(match)`                            | Até o início (fila pode sair sempre); libera vaga, promove a fila e tira do time               |
+| `set_participant_presence(match, user, status)` | Organizador/admin; `checked_in`, `no_show` ou `confirmed`; auditado                            |
+| `generate_teams(match, n, método)`              | Organizador/admin; 2–8 times; sorteio (`random()`), ordem de chegada ou manual; auditado       |
+| `assign_team_member(match, user, time?)`        | Organizador/admin; move ou tira do time; auditado                                              |
+
+Triggers em `matches`: reduzir `capacity` abaixo dos ocupados é bloqueado; aumentar promove a
+lista de espera.
+
+### `teams` e `team_members`
+
+FK composta `(team_id, match_id) → teams(id, match_id)` garante que o time é da mesma partida, e
+`UNIQUE (match_id, user_id)` impede o jogador em dois times. Leitura como `match_participants`.
+
+### Views e Realtime
+
+- `match_listings` ganhou `confirmed_count`, `waitlist_count` e `my_status`.
+- `match_participant_listings`: participantes (sem desistências) com nome público, posição na
+  fila e time.
+- `search_matches` ganhou `_only_available`.
+- Publicação `supabase_realtime`: `match_participants` e `team_members` (respeita RLS).
+
+## Próximas tabelas (Etapa 4+)
+
+`match_events`, `match_results`, `player_statistics` (projeção recalculável), `notifications`,
+`reports`. Monetização (Asaas): `billing_plans`, `asaas_customers`, `subscriptions`, `payments`,
+`payment_webhook_events`, `user_entitlements`.

@@ -1,6 +1,17 @@
 import type { MatchWrite, VenueCreate } from '@futly/shared';
+import type { TeamFormationMethod } from '@futly/shared';
 import {
+  assignTeamMember,
   cancelMatch,
+  generateTeams,
+  joinMatch,
+  leaveMatch,
+  listMyRegistrations,
+  listParticipants,
+  listTeams,
+  setParticipantPresence,
+  subscribeToMatchRoster,
+  type Presence,
   createMatch,
   createVenue,
   getMatchByInvite,
@@ -14,6 +25,7 @@ import {
   type MatchSearchFilters,
 } from '@futly/supabase';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../auth/authContext';
 
@@ -26,6 +38,9 @@ export const matchKeys = {
   mine: (userId: string) => ['matches', 'mine', userId] as const,
   venues: (cityId: string | undefined, search: string) => ['venues', cityId, search] as const,
   venue: (id: string) => ['venues', 'detail', id] as const,
+  participants: (id: string) => ['matches', 'participants', id] as const,
+  teams: (id: string) => ['matches', 'teams', id] as const,
+  registrations: (userId: string) => ['matches', 'registrations', userId] as const,
 };
 
 export function useMatchSearch(filters: MatchSearchFilters) {
@@ -116,4 +131,81 @@ export function useCancelMatch(matchId: string) {
       void queryClient.invalidateQueries({ queryKey: matchKeys.all });
     },
   });
+}
+
+// ---------------------------------------------------------------------------
+// Inscrições, presença e times (Etapa 3)
+// ---------------------------------------------------------------------------
+export function useParticipants(matchId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: matchKeys.participants(matchId),
+    queryFn: () => listParticipants(supabase, matchId),
+    enabled,
+  });
+}
+
+export function useTeams(matchId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: matchKeys.teams(matchId),
+    queryFn: () => listTeams(supabase, matchId),
+    enabled,
+  });
+}
+
+export function useMyRegistrations() {
+  const { user } = useAuth();
+  const userId = user?.id ?? '';
+  return useQuery({
+    queryKey: matchKeys.registrations(userId),
+    queryFn: () => listMyRegistrations(supabase, userId),
+    enabled: Boolean(user),
+  });
+}
+
+/** Atualiza lista e times em tempo real enquanto a tela da partida está aberta. */
+export function useRosterRealtime(matchId: string, enabled: boolean) {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeToMatchRoster(supabase, matchId, () => {
+      void queryClient.invalidateQueries({ queryKey: matchKeys.all });
+    });
+  }, [enabled, matchId, queryClient]);
+}
+
+function useMatchMutation<TArgs>(fn: (args: TArgs) => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: matchKeys.all });
+    },
+  });
+}
+
+export function useJoinMatch(matchId: string, inviteToken?: string) {
+  return useMatchMutation(() => joinMatch(supabase, matchId, inviteToken));
+}
+
+export function useLeaveMatch(matchId: string) {
+  return useMatchMutation(() => leaveMatch(supabase, matchId));
+}
+
+export function useSetPresence(matchId: string) {
+  return useMatchMutation(({ userId, presence }: { userId: string; presence: Presence }) =>
+    setParticipantPresence(supabase, matchId, userId, presence),
+  );
+}
+
+export function useGenerateTeams(matchId: string) {
+  return useMatchMutation(
+    ({ teamCount, method }: { teamCount: number; method: TeamFormationMethod }) =>
+      generateTeams(supabase, matchId, teamCount, method),
+  );
+}
+
+export function useAssignTeamMember(matchId: string) {
+  return useMatchMutation(({ userId, teamId }: { userId: string; teamId: string | null }) =>
+    assignTeamMember(supabase, matchId, userId, teamId),
+  );
 }

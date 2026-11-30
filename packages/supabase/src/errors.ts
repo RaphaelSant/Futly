@@ -20,6 +20,21 @@ const DOMAIN_MESSAGES: Record<string, string> = {
   match_not_editable: 'Esta partida foi cancelada ou encerrada e não pode mais ser alterada.',
   match_invalid_status: 'Mudança de status não permitida.',
   match_organizer_immutable: 'O organizador da partida não pode ser alterado.',
+  auth_required: 'Entre na sua conta para continuar.',
+  match_not_found: 'Partida não encontrada.',
+  match_not_open: 'Esta partida foi cancelada ou encerrada.',
+  registration_closed: 'As inscrições fecharam: a partida já começou.',
+  leave_closed: 'A partida já começou; não é mais possível desistir.',
+  not_registered: 'Você não está inscrito nesta partida.',
+  invite_required: 'Partida privada: use o link de convite do organizador para entrar.',
+  capacity_below_confirmed:
+    'Há mais jogadores confirmados do que essas vagas. Aumente o número ou aguarde desistências.',
+  not_organizer: 'Só o organizador pode fazer isso.',
+  not_eligible: 'Este jogador não está confirmado na partida.',
+  invalid_presence: 'Situação de presença inválida.',
+  invalid_team_count: 'Escolha de 2 a 8 times.',
+  not_enough_players: 'Não há jogadores suficientes para essa quantidade de times.',
+  team_not_found: 'Time não encontrado.',
 };
 
 export function toDataError(

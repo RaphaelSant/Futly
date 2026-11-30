@@ -32,7 +32,8 @@
         {
           "locationWhenInUsePermission": "O FUTLY usa sua localização só quando você toca em \"Perto de mim\", para mostrar partidas próximas. Ela não é salva."
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "scheme": "futly",
     "backgroundColor": "#101713",

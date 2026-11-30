@@ -20,7 +20,7 @@ export default function InviteScreen() {
   return (
     <>
       <Stack.Screen options={{ title: query.data.title }} />
-      <MatchDetails match={query.data} />
+      <MatchDetails match={query.data} inviteToken={token} />
     </>
   );
 }

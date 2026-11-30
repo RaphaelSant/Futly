@@ -12,7 +12,6 @@ import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -20,9 +19,12 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { Alert, Button } from '@/components/ui';
 import { Chip, EmptyState, MatchCard } from '@/features/matches/components';
+import { CityPickerModal } from '@/features/matches/formControls';
 import { useCities, useMatchSearch } from '@/features/matches/hooks';
 import { MatchesMap } from '@/features/matches/MatchesMap';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
@@ -31,6 +33,8 @@ import { colors } from '@/theme/colors';
 const PERIODS = Object.keys(MATCH_PERIOD_LABELS) as MatchPeriod[];
 
 export default function ExploreScreen() {
+  const router = useRouter();
+  const { session } = useAuth();
   const cities = useCities();
   const location = useCurrentLocation();
   const [view, setView] = useState<'list' | 'map'>('list');
@@ -59,7 +63,17 @@ export default function ExploreScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.h1}>Explorar partidas</Text>
+        <Text style={styles.h1}>Explorar</Text>
+        {session && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Criar partida"
+            onPress={() => router.push('/partidas/nova')}
+            style={styles.createButton}
+          >
+            <Text style={styles.createText}>+ Criar</Text>
+          </Pressable>
+        )}
         <View style={styles.toggle} accessibilityRole="tablist">
           {(['list', 'map'] as const).map((value) => (
             <Pressable
@@ -198,48 +212,13 @@ export default function ExploreScreen() {
         />
       )}
 
-      <Modal
+      <CityPickerModal
         visible={cityPickerOpen}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setCityPickerOpen(false)}
-      >
-        <View style={styles.modalBackdrop}>
-          <SafeAreaView style={styles.modalSheet} edges={['bottom']}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.h2}>Cidade</Text>
-              <Pressable accessibilityRole="button" onPress={() => setCityPickerOpen(false)}>
-                <Text style={styles.link}>Fechar</Text>
-              </Pressable>
-            </View>
-            {cities.isError ? (
-              <Alert tone="error">Não foi possível carregar as cidades.</Alert>
-            ) : (
-              <FlatList
-                data={[{ id: null, name: 'Todas as cidades de Rondônia' }, ...(cities.data ?? [])]}
-                keyExtractor={(item) => item.id ?? 'all'}
-                renderItem={({ item }) => (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: cityId === item.id }}
-                    onPress={() => {
-                      setCityId(item.id);
-                      setCityPickerOpen(false);
-                    }}
-                    style={styles.cityRow}
-                  >
-                    <Text
-                      style={[styles.cityText, cityId === item.id && { color: colors.primary }]}
-                    >
-                      {item.name}
-                    </Text>
-                  </Pressable>
-                )}
-              />
-            )}
-          </SafeAreaView>
-        </View>
-      </Modal>
+        selectedId={cityId}
+        allowAll
+        onSelect={setCityId}
+        onClose={() => setCityPickerOpen(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -256,7 +235,14 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   h1: { color: colors.textPrimary, fontSize: 24, fontWeight: '900', flexShrink: 1 },
-  h2: { color: colors.textPrimary, fontSize: 20, fontWeight: '800' },
+  createButton: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    minHeight: 40,
+    paddingHorizontal: 14,
+    justifyContent: 'center',
+  },
+  createText: { color: colors.onPrimary, fontWeight: '800' },
   toggle: {
     flexDirection: 'row',
     borderWidth: 1,
@@ -282,21 +268,4 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     padding: 8,
   },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
-  modalSheet: {
-    maxHeight: '75%',
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 20,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  link: { color: colors.primary, fontWeight: '700', fontSize: 15 },
-  cityRow: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
-  cityText: { color: colors.textPrimary, fontSize: 16 },
 });

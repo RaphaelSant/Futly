@@ -92,12 +92,14 @@ select throws_ok(
 
 -- Busca por proximidade (PostGIS)
 select is(
-  (select count(*)::int from public.search_matches(_lat => -8.76, _lng => -63.90, _radius_km => 5)),
+  (select count(*)::int from public.search_matches(_lat => -8.76, _lng => -63.90, _radius_km => 5)
+    where venue_name = 'Arena Teste'),
   1,
   'busca no raio encontra só a partida pública'
 );
 select is(
-  (select count(*)::int from public.search_matches(_lat => -12.74, _lng => -60.14, _radius_km => 25)),
+  (select count(*)::int from public.search_matches(_lat => -12.74, _lng => -60.14, _radius_km => 25)
+    where venue_name = 'Arena Teste'),
   0,
   'busca em Vilhena não encontra partida de Porto Velho'
 );

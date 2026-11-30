@@ -1,6 +1,7 @@
 import {
   MATCH_MODALITY_LABELS,
   MATCH_STATUS_LABELS,
+  REGISTRATION_STATUS_LABELS,
   SKILL_LEVEL_LABELS,
   distanceKm,
   formatDistance,
@@ -42,7 +43,12 @@ export function MatchBadges({ match }: { match: MatchListing }) {
   return (
     <View style={styles.badges}>
       <Badge tone="primary">{MATCH_MODALITY_LABELS[match.modality]}</Badge>
-      <Badge>{match.capacity} vagas</Badge>
+      <Badge tone={match.confirmed_count >= match.capacity ? 'danger' : 'neutral'}>
+        {match.confirmed_count}/{match.capacity} vagas
+      </Badge>
+      {match.my_status && match.my_status !== 'cancelled' && (
+        <Badge tone="primary">{REGISTRATION_STATUS_LABELS[match.my_status]}</Badge>
+      )}
       <Badge>{match.skill_level ? SKILL_LEVEL_LABELS[match.skill_level] : 'Todos os níveis'}</Badge>
       <Badge>{formatPriceCents(match.price_cents)}</Badge>
       {match.status !== 'scheduled' && (

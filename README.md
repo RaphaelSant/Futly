@@ -3,7 +3,7 @@
 Plataforma de futebol recreativo: encontre partidas próximas, confirme presença, monte os times e
 registre seu histórico.
 
-> **Status:** Etapa 2 — Locais e partidas (web pronto; mobile em seguida). Etapa 1 concluída.
+> **Status:** Etapa 3 — Inscrições e equipes (em validação). Etapas 1 e 2 concluídas.
 > Veja [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack

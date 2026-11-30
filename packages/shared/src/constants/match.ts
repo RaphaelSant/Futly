@@ -19,6 +19,20 @@ export const REGISTRATION_STATUSES = [
 ] as const;
 export type RegistrationStatus = (typeof REGISTRATION_STATUSES)[number];
 
+export const REGISTRATION_STATUS_LABELS: Record<RegistrationStatus, string> = {
+  confirmed: 'Confirmado',
+  waitlisted: 'Lista de espera',
+  cancelled: 'Desistiu',
+  checked_in: 'Presente',
+  no_show: 'Ausente',
+};
+
+/** Status que ocupam vaga na partida. */
+export const OCCUPYING_STATUSES: readonly RegistrationStatus[] = ['confirmed', 'checked_in'];
+
+/** Quantidade de times permitida pelo banco (generate_teams). */
+export const TEAM_COUNT_LIMITS = { min: 2, max: 8 } as const;
+
 /** Tipos de evento da súmula. */
 export const MATCH_EVENT_TYPES = [
   'goal',

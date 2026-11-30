@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router';
 import { Alert, Button, Card, Skeleton } from '../../components/ui';
 import { useAuth } from '../auth/authContext';
 import { MatchDetails, ShareLink } from './components';
+import { RosterSection } from './RosterSection';
 import { useCancelMatch, useInviteToken, useMatch, useMatchByInvite } from './queries';
 
 function DetailSkeleton() {
@@ -92,30 +93,14 @@ function OrganizerPanel({ match }: { match: MatchListing }) {
   );
 }
 
-function GuestCallToAction() {
-  const { user } = useAuth();
-  if (user) return null;
-  return (
-    <Alert tone="info">
-      <Link to="/entrar" className="font-semibold text-primary hover:underline">
-        Entre
-      </Link>{' '}
-      ou{' '}
-      <Link to="/cadastro" className="font-semibold text-primary hover:underline">
-        crie sua conta
-      </Link>{' '}
-      para participar das partidas.
-    </Alert>
-  );
-}
-
-function MatchView({ match }: { match: MatchListing }) {
+function MatchView({ match, inviteToken }: { match: MatchListing; inviteToken?: string }) {
   const { user } = useAuth();
   const isOrganizer = user?.id === match.organizer_id;
   return (
     <MatchDetails
       match={match}
-      actions={isOrganizer ? <OrganizerPanel match={match} /> : <GuestCallToAction />}
+      actions={isOrganizer ? <OrganizerPanel match={match} /> : null}
+      roster={<RosterSection match={match} inviteToken={inviteToken} />}
     />
   );
 }
@@ -165,5 +150,5 @@ export function InvitePage() {
       <NotFound message="O link de convite é inválido ou expirou. Peça um novo ao organizador." />
     );
   }
-  return <MatchView match={query.data} />;
+  return <MatchView match={query.data} inviteToken={token} />;
 }

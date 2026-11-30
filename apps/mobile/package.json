@@ -6,6 +6,7 @@
     "@futly/shared": "workspace:*",
     "@futly/supabase": "workspace:*",
     "@hookform/resolvers": "^7.0.9",
+    "@react-native-community/datetimepicker": "9.2.1",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.108.4",
     "expo": "~58.1.0",

@@ -22,15 +22,29 @@
 - [x] Mobile: abas (Início, Explorar, Minhas), lista e mapa (`react-native-maps`), filtros e
       "perto de mim" (`expo-location`), detalhe, compartilhar link, cancelar, deep link
       `futly://convite/<token>`
-- [ ] Mobile: criar/editar partida e cadastrar local (hoje só pela web)
-- [ ] Mobile: explorar sem login (hoje o app exige login; a web já é pública)
-- [ ] Build de loja Android: chave do Google Maps no plugin `react-native-maps` (Expo Go não precisa)
+- [x] Mobile: criar/editar partida e cadastrar local (mapa para marcar o ponto, seletor nativo de
+      data e hora com `@react-native-community/datetimepicker`)
+- [x] Mobile: explorar, detalhe e convite sem login; criar/editar exigem login
+- [x] Build Android: `app.config.js` lê `GOOGLE_MAPS_ANDROID_API_KEY` do ambiente (secret do EAS).
+      Falta gerar a chave no Google Cloud, restrita ao pacote + SHA-1 (Expo Go não precisa)
 - [ ] Validação do produto
 
-## Etapa 3 — Inscrições e equipes
+## Etapa 3 — Inscrições e equipes 🚧 (em validação)
 
-RPC transacional de inscrição (capacidade + lista de espera com `SELECT ... FOR UPDATE`), promoção
-automática, check-in, sorteio, ordem de chegada e divisão manual.
+- [x] Banco: `match_participants`, `teams`, `team_members`; RPCs transacionais `join_match`,
+      `leave_match`, `set_participant_presence`, `generate_teams`, `assign_team_member`
+      (`SELECT ... FOR UPDATE` na partida: sem corrida pela última vaga)
+- [x] Lista de espera com promoção automática (desistência e aumento de vagas); redução de vagas
+      abaixo dos confirmados é bloqueada
+- [x] Check-in pelo organizador (presente, ausente, desfazer); ausentes saem dos times
+- [x] Times: sorteio, ordem de chegada e manual, montados no servidor, com auditoria
+- [x] Realtime da lista de presença e da escalação (`match_participants`, `team_members`)
+- [x] Web e mobile: confirmar presença, desistir, lista de espera, check-in, montar e ajustar times,
+      "Vou jogar" em Minhas partidas, filtro "só com vaga"
+- [x] Testes pgTAP (32 asserções em `003_registrations_teams.test.sql`) e testes de interface
+- [ ] Notificações (promoção da lista de espera, alteração e cancelamento) — hoje o jogador vê a
+      mudança ao abrir a partida, ou na hora se estiver com a tela aberta (Realtime)
+- [ ] Validação do produto
 
 ## Etapa 4 — Súmula e estatísticas
 
@@ -72,16 +86,29 @@ idempotentes, entitlements, homologação em Sandbox.
 | 19  | Mapas: Leaflet + tiles do OpenStreetMap; sem geocodificação (ponto marcado à mão) | Provedor de produção ainda pendente (nº 10).           |
 | 20  | Localização do usuário só sob demanda e só na memória da página                   | LGPD: nada é salvo nem vai para a URL.                 |
 
+## Decisões da Etapa 3 (propostas adotadas)
+
+| #   | Decisão                                                                   | Motivo                                           |
+| --- | ------------------------------------------------------------------------- | ------------------------------------------------ |
+| 21  | Inscrição e desistência até o horário de início                           | Regra simples; depois disso vale o check-in.     |
+| 22  | Desistência sem penalidade; o horário fica registrado (`cancelled_at`)    | MVP; permite avaliar penalidade com dados reais. |
+| 23  | Check-in só pelo organizador (ou admin)                                   | Pendência nº 5; QR Code fica para depois.        |
+| 24  | Abandono/ausência = `no_show` marcado no check-in, sem outra consequência | Pendência nº 8.                                  |
+| 25  | Vaga ocupada = confirmado ou presente; quem sai libera para a fila        | Lista de espera previsível (ordem de entrada).   |
+| 26  | Times usam quem fez check-in; sem check-in, todos os confirmados          | Permite sortear antes ou na hora do jogo.        |
+| 27  | Lista de nomes visível só para usuários logados; visitante vê a contagem  | Privacidade dos jogadores (LGPD).                |
+| 28  | Partida privada: entrar exige o token do convite                          | Quem não tem o link não se inscreve.             |
+
 ## Decisões pendentes (seção 17 da especificação)
 
 1. Domínio definitivo.
 2. ~~Cidade piloto~~ → Rondônia (decisão 14).
 3. ~~Partidas públicas exigem login para visualizar?~~ → não (decisão 12).
 4. ~~Partidas privadas: link ou comunidade?~~ → link com token (decisão 13).
-5. Check-in: organizador, QR Code ou ambos? (proposta MVP: organizador).
+5. ~~Check-in~~ → organizador (decisão 23).
 6. Quem registra eventos da súmula? (proposta MVP: organizador e co-organizadores).
 7. Eventos exigem confirmação dos jogadores? (proposta MVP: não; jogadores podem sinalizar divergência).
-8. Tratamento de abandono de partida.
+8. ~~Abandono de partida~~ → `no_show` no check-in (decisão 24).
 9. ~~Valor por participante~~ → só informativo (decisão 16).
 10. Provedor de mapas/geocodificação em produção (hoje: tiles OSM, sem geocodificação; o uso intenso
     dos tiles públicos do OSM não é permitido pela política deles).

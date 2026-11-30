@@ -50,6 +50,8 @@ export function ExplorePage() {
   // A localização fica só na memória da página (não vai para a URL).
   const userLocation = geo.state.status === 'success' ? geo.state.coords : undefined;
 
+  const onlyAvailable = params.get('vagas') === '1';
+
   const filters = useMemo<MatchSearchFilters>(() => {
     return {
       ...(userLocation
@@ -58,8 +60,9 @@ export function ExplorePage() {
       modality: modality || undefined,
       skillLevel: skillLevel || undefined,
       to: periodEnd(period),
+      onlyAvailable: onlyAvailable || undefined,
     };
-  }, [userLocation, radiusKm, cityId, modality, skillLevel, period]);
+  }, [userLocation, radiusKm, cityId, modality, skillLevel, period, onlyAvailable]);
 
   const search = useMatchSearch(filters);
 
@@ -207,6 +210,15 @@ export function ExplorePage() {
         </div>
       </section>
 
+      <label className="-mt-2 flex cursor-pointer items-center gap-2 self-start text-sm font-semibold">
+        <input
+          type="checkbox"
+          className="size-4 accent-primary"
+          checked={onlyAvailable}
+          onChange={(event) => setParam('vagas', event.target.checked ? '1' : '')}
+        />
+        Só partidas com vaga
+      </label>
       {geo.state.status === 'error' && <Alert tone="warning">{geo.state.message}</Alert>}
       {geo.state.status === 'idle' && (
         <p className="-mt-3 text-xs text-text-secondary">

@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { Alert, Button } from '../../components/ui';
 import { MatchCard, MatchListSkeleton } from './components';
-import { useMyOrganizedMatches } from './queries';
+import { useMyOrganizedMatches, useMyRegistrations } from './queries';
 
 export function MyMatchesPage() {
   const query = useMyOrganizedMatches();
+  const registrations = useMyRegistrations();
   // Referência fixa de "agora" para separar próximas e anteriores.
   const [now] = useState(() => Date.now());
   const upcoming = (query.data ?? [])
@@ -18,7 +19,9 @@ export function MyMatchesPage() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-3xl font-black">Minhas partidas</h1>
-          <p className="mt-1 text-sm text-text-secondary">Partidas que você organiza.</p>
+          <p className="mt-1 text-sm text-text-secondary">
+            Partidas em que você vai jogar e as que você organiza.
+          </p>
         </div>
         <Link
           to="/partidas/nova"
@@ -28,6 +31,34 @@ export function MyMatchesPage() {
         </Link>
       </header>
 
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold">Vou jogar</h2>
+        {registrations.isPending ? (
+          <MatchListSkeleton />
+        ) : registrations.isError ? (
+          <Alert tone="error">{registrations.error.message}</Alert>
+        ) : registrations.data.filter((m) => new Date(m.ends_at).getTime() >= now).length === 0 ? (
+          <p className="text-sm text-text-secondary">
+            Você não está inscrito em nenhuma partida futura.{' '}
+            <Link to="/explorar" className="font-semibold text-primary hover:underline">
+              Explorar partidas
+            </Link>
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {registrations.data
+              .filter((m) => new Date(m.ends_at).getTime() >= now)
+              .reverse()
+              .map((match) => (
+                <li key={match.id}>
+                  <MatchCard match={match} />
+                </li>
+              ))}
+          </ul>
+        )}
+      </section>
+
+      <h2 className="-mb-3 text-lg font-bold">Organizo</h2>
       {query.isPending ? (
         <MatchListSkeleton />
       ) : query.isError ? (
@@ -47,7 +78,7 @@ export function MyMatchesPage() {
       ) : (
         <>
           <section className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold">Próximas</h2>
+            <h3 className="text-base font-bold text-text-secondary">Próximas</h3>
             {upcoming.length === 0 ? (
               <p className="text-sm text-text-secondary">Nenhuma partida agendada.</p>
             ) : (
@@ -62,7 +93,7 @@ export function MyMatchesPage() {
           </section>
           {past.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="text-lg font-bold">Anteriores e canceladas</h2>
+              <h3 className="text-base font-bold text-text-secondary">Anteriores e canceladas</h3>
               <ul className="flex flex-col gap-3 opacity-80">
                 {past.map((match) => (
                   <li key={match.id}>

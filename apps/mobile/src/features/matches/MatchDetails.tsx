@@ -7,6 +7,7 @@ import {
 } from '@futly/shared';
 import type { MatchListing } from '@futly/supabase';
 import * as Linking from 'expo-linking';
+import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -25,6 +26,7 @@ import { colors } from '@/theme/colors';
 import { MatchBadges } from './components';
 import { useCancelMatch, useInviteToken } from './hooks';
 import { VenueMap } from './MatchesMap';
+import { RosterSection } from './RosterSection';
 
 /** URL pública do web, usada nos links compartilhados. Sem ela, usa o deep link do app. */
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/$/, '');
@@ -64,6 +66,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function OrganizerPanel({ match }: { match: MatchListing }) {
+  const router = useRouter();
   const isPrivate = match.visibility === 'private';
   const token = useInviteToken(match.id, isPrivate);
   const cancel = useCancelMatch(match.id);
@@ -109,17 +112,27 @@ function OrganizerPanel({ match }: { match: MatchListing }) {
       )}
       {cancel.isError && <Alert tone="error">{cancel.error.message}</Alert>}
       <Button
+        title="Editar partida"
+        variant="secondary"
+        onPress={() => router.push({ pathname: '/partidas/editar/[id]', params: { id: match.id } })}
+      />
+      <Button
         title="Cancelar partida"
         variant="secondary"
         isLoading={cancel.isPending}
         onPress={confirmCancel}
       />
-      <Text style={[styles.muted, styles.small]}>Para editar a partida, use o FUTLY na web.</Text>
     </View>
   );
 }
 
-export function MatchDetails({ match }: { match: MatchListing }) {
+export function MatchDetails({
+  match,
+  inviteToken,
+}: {
+  match: MatchListing;
+  inviteToken?: string | undefined;
+}) {
   const { session } = useAuth();
   const isOrganizer = session?.user.id === match.organizer_id;
   const neighborhood = match.venue_neighborhood ? `${match.venue_neighborhood} · ` : '';
@@ -183,12 +196,7 @@ export function MatchDetails({ match }: { match: MatchListing }) {
         </Section>
       )}
 
-      <View style={[styles.card, { borderStyle: 'dashed' }]}>
-        <Text style={styles.h2}>Confirmar presença</Text>
-        <Text style={styles.muted}>
-          Inscrições, lista de espera e check-in chegam na próxima etapa do FUTLY.
-        </Text>
-      </View>
+      <RosterSection match={match} inviteToken={inviteToken} />
     </ScrollView>
   );
 }

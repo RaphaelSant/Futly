@@ -110,6 +110,63 @@ export type Database = {
           },
         ]
       }
+      match_participants: {
+        Row: {
+          cancelled_at: string | null
+          check_in_at: string | null
+          checked_in_by: string | null
+          confirmed_at: string | null
+          id: string
+          match_id: string
+          registered_at: string
+          status: Database["public"]["Enums"]["registration_status"]
+          updated_at: string
+          user_id: string
+          waitlisted_at: string | null
+        }
+        Insert: {
+          cancelled_at?: string | null
+          check_in_at?: string | null
+          checked_in_by?: string | null
+          confirmed_at?: string | null
+          id?: string
+          match_id: string
+          registered_at?: string
+          status: Database["public"]["Enums"]["registration_status"]
+          updated_at?: string
+          user_id: string
+          waitlisted_at?: string | null
+        }
+        Update: {
+          cancelled_at?: string | null
+          check_in_at?: string | null
+          checked_in_by?: string | null
+          confirmed_at?: string | null
+          id?: string
+          match_id?: string
+          registered_at?: string
+          status?: Database["public"]["Enums"]["registration_status"]
+          updated_at?: string
+          user_id?: string
+          waitlisted_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_participants_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "match_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_participants_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       matches: {
         Row: {
           capacity: number
@@ -243,6 +300,80 @@ export type Database = {
           },
         ]
       }
+      team_members: {
+        Row: {
+          created_at: string
+          id: string
+          match_id: string
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          match_id: string
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          match_id?: string
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_team_fk"
+            columns: ["team_id", "match_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "match_id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          match_id: string
+          name: string
+          position: number
+        }
+        Insert: {
+          color: string
+          created_at?: string
+          id?: string
+          match_id: string
+          name: string
+          position: number
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          match_id?: string
+          name?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teams_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "match_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teams_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -330,12 +461,14 @@ export type Database = {
           capacity: number | null
           city_id: string | null
           city_name: string | null
+          confirmed_count: number | null
           created_at: string | null
           currency: string | null
           description: string | null
           ends_at: string | null
           id: string | null
           modality: Database["public"]["Enums"]["match_modality"] | null
+          my_status: Database["public"]["Enums"]["registration_status"] | null
           organizer_id: string | null
           organizer_name: string | null
           price_cents: number | null
@@ -357,6 +490,7 @@ export type Database = {
           venue_neighborhood: string | null
           venue_type: Database["public"]["Enums"]["match_modality"] | null
           visibility: Database["public"]["Enums"]["match_visibility"] | null
+          waitlist_count: number | null
         }
         Relationships: [
           {
@@ -375,20 +509,64 @@ export type Database = {
           },
         ]
       }
+      match_participant_listings: {
+        Row: {
+          check_in_at: string | null
+          confirmed_at: string | null
+          display_name: string | null
+          match_id: string | null
+          registered_at: string | null
+          status: Database["public"]["Enums"]["registration_status"] | null
+          team_id: string | null
+          user_id: string | null
+          waitlist_position: number | null
+          waitlisted_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_participants_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "match_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_participants_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
+      assign_team_member: {
+        Args: { _match_id: string; _team_id?: string; _user_id: string }
+        Returns: undefined
+      }
+      generate_teams: {
+        Args: {
+          _match_id: string
+          _method?: Database["public"]["Enums"]["team_formation_method"]
+          _team_count?: number
+        }
+        Returns: undefined
+      }
       get_match_by_invite: {
         Args: { _token: string }
         Returns: {
           capacity: number | null
           city_id: string | null
           city_name: string | null
+          confirmed_count: number | null
           created_at: string | null
           currency: string | null
           description: string | null
           ends_at: string | null
           id: string | null
           modality: Database["public"]["Enums"]["match_modality"] | null
+          my_status: Database["public"]["Enums"]["registration_status"] | null
           organizer_id: string | null
           organizer_name: string | null
           price_cents: number | null
@@ -410,6 +588,7 @@ export type Database = {
           venue_neighborhood: string | null
           venue_type: Database["public"]["Enums"]["match_modality"] | null
           visibility: Database["public"]["Enums"]["match_visibility"] | null
+          waitlist_count: number | null
         }[]
         SetofOptions: {
           from: "*"
@@ -419,6 +598,14 @@ export type Database = {
         }
       }
       is_username_available: { Args: { _username: string }; Returns: boolean }
+      join_match: {
+        Args: { _invite_token?: string; _match_id: string }
+        Returns: {
+          result_status: Database["public"]["Enums"]["registration_status"]
+          waitlist_position: number
+        }[]
+      }
+      leave_match: { Args: { _match_id: string }; Returns: undefined }
       search_matches: {
         Args: {
           _city_id?: string
@@ -427,6 +614,7 @@ export type Database = {
           _limit?: number
           _lng?: number
           _modality?: Database["public"]["Enums"]["match_modality"]
+          _only_available?: boolean
           _radius_km?: number
           _skill_level?: Database["public"]["Enums"]["skill_level"]
           _to?: string
@@ -435,12 +623,14 @@ export type Database = {
           capacity: number | null
           city_id: string | null
           city_name: string | null
+          confirmed_count: number | null
           created_at: string | null
           currency: string | null
           description: string | null
           ends_at: string | null
           id: string | null
           modality: Database["public"]["Enums"]["match_modality"] | null
+          my_status: Database["public"]["Enums"]["registration_status"] | null
           organizer_id: string | null
           organizer_name: string | null
           price_cents: number | null
@@ -462,6 +652,7 @@ export type Database = {
           venue_neighborhood: string | null
           venue_type: Database["public"]["Enums"]["match_modality"] | null
           visibility: Database["public"]["Enums"]["match_visibility"] | null
+          waitlist_count: number | null
         }[]
         SetofOptions: {
           from: "*"
@@ -469,6 +660,14 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      set_participant_presence: {
+        Args: {
+          _match_id: string
+          _presence: Database["public"]["Enums"]["registration_status"]
+          _user_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
@@ -485,6 +684,12 @@ export type Database = {
         | "forward"
         | "any"
       profile_visibility: "public" | "authenticated" | "private"
+      registration_status:
+        | "confirmed"
+        | "waitlisted"
+        | "cancelled"
+        | "checked_in"
+        | "no_show"
       skill_level: "beginner" | "intermediate" | "advanced"
       team_formation_method: "draw" | "arrival_order" | "manual"
     }
@@ -628,6 +833,13 @@ export const Constants = {
         "any",
       ],
       profile_visibility: ["public", "authenticated", "private"],
+      registration_status: [
+        "confirmed",
+        "waitlisted",
+        "cancelled",
+        "checked_in",
+        "no_show",
+      ],
       skill_level: ["beginner", "intermediate", "advanced"],
       team_formation_method: ["draw", "arrival_order", "manual"],
     },

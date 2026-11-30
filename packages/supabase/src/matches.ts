@@ -1,5 +1,6 @@
 import type {
   MatchModality,
+  RegistrationStatus,
   MatchStatus,
   MatchVisibility,
   MatchWrite,
@@ -44,6 +45,11 @@ export interface MatchListing {
   city_id: string;
   city_name: string;
   state_code: string;
+  /** Vagas ocupadas (confirmados + check-in). */
+  confirmed_count: number;
+  waitlist_count: number;
+  /** Status do usuário logado nesta partida (null se não inscrito ou visitante). */
+  my_status: RegistrationStatus | null;
 }
 
 type ListingRow = Tables<'match_listings'>;
@@ -106,6 +112,9 @@ function toListing(row: ListingRow): MatchListing | null {
   }
   return {
     ...row,
+    confirmed_count: row.confirmed_count ?? 0,
+    waitlist_count: row.waitlist_count ?? 0,
+    my_status: row.my_status,
     id,
     organizer_id,
     title,
@@ -131,7 +140,7 @@ function toListing(row: ListingRow): MatchListing | null {
   };
 }
 
-function toListings(rows: ListingRow[]): MatchListing[] {
+export function toListings(rows: ListingRow[]): MatchListing[] {
   return rows.flatMap((row) => toListing(row) ?? []);
 }
 
@@ -149,6 +158,8 @@ export interface MatchSearchFilters {
   /** ISO. Padrão no banco: agora. */
   from?: string | undefined;
   to?: string | undefined;
+  /** Só partidas com vaga livre. */
+  onlyAvailable?: boolean | undefined;
 }
 
 export async function searchMatches(
@@ -164,6 +175,7 @@ export async function searchMatches(
     ...(filters.skillLevel ? { _skill_level: filters.skillLevel } : {}),
     ...(filters.from ? { _from: filters.from } : {}),
     ...(filters.to ? { _to: filters.to } : {}),
+    ...(filters.onlyAvailable ? { _only_available: true } : {}),
   });
   if (error) throw toDataError(error);
   return toListings(data);
