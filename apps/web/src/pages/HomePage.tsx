@@ -14,8 +14,8 @@ export function HomePage() {
           {firstName ? `E aí, ${firstName}!` : 'E aí, craque!'}
         </h1>
         <p className="mt-2 max-w-xl text-text-secondary">
-          Em breve você vai encontrar partidas perto de você, confirmar presença e acompanhar suas
-          estatísticas por aqui.
+          Encontre partidas perto de você ou organize a sua. Confirmação de presença e estatísticas
+          chegam nas próximas etapas.
         </p>
       </section>
 
@@ -32,14 +32,37 @@ export function HomePage() {
             Editar perfil
           </Link>
         </Card>
-        <Card className="border-dashed">
+        <Card>
           <h2 className="text-lg font-bold">Explorar partidas</h2>
           <p className="mt-1 text-sm text-text-secondary">
-            Mapa e busca de partidas chegam na próxima etapa.
+            Veja no mapa as partidas públicas perto de você em Rondônia.
           </p>
-          <span className="mt-4 inline-block rounded-full border border-border px-3 py-1 text-xs font-semibold text-text-secondary">
-            Em breve
-          </span>
+          <Link
+            to="/explorar"
+            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-primary px-5 text-sm font-bold text-on-primary hover:bg-primary-hover"
+          >
+            Explorar
+          </Link>
+        </Card>
+        <Card className="sm:col-span-2">
+          <h2 className="text-lg font-bold">Organize uma partida</h2>
+          <p className="mt-1 text-sm text-text-secondary">
+            Escolha o local, o horário e as vagas. Pública no mapa ou privada só com link.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              to="/partidas/nova"
+              className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 text-sm font-bold text-on-primary hover:bg-primary-hover"
+            >
+              Criar partida
+            </Link>
+            <Link
+              to="/minhas-partidas"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface px-5 text-sm font-bold hover:bg-surface-raised"
+            >
+              Minhas partidas
+            </Link>
+          </div>
         </Card>
       </div>
     </div>

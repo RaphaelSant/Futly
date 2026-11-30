@@ -3,7 +3,7 @@
 Plataforma de futebol recreativo: encontre partidas próximas, confirme presença, monte os times e
 registre seu histórico.
 
-> **Status:** Etapa 1 — Fundação (monorepo, Supabase, autenticação, perfil e RLS).
+> **Status:** Etapa 2 — Locais e partidas (web pronto; mobile em seguida). Etapa 1 concluída.
 > Veja [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
@@ -28,7 +28,7 @@ packages/
 supabase/
   migrations/     # migrations SQL versionadas
   tests/database/ # testes pgTAP de RLS
-  seed.sql        # dados fictícios (cidades)
+  seed.sql        # dados locais de desenvolvimento (cidades de RO vêm da migration)
   config.jsonc    # configuração do stack local
 docs/             # produto, banco, segurança e roadmap
 ```

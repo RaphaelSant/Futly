@@ -10,6 +10,12 @@ import { AuthLayout } from '../layouts/AuthLayout';
 import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
+// Telas de partidas carregadas sob demanda: o Leaflet fica fora do bundle inicial.
+const explore = () => import('../features/matches/ExplorePage');
+const detail = () => import('../features/matches/MatchDetailPage');
+const form = () => import('../features/matches/MatchFormPage');
+const mine = () => import('../features/matches/MyMatchesPage');
+
 export const routes = [
   {
     element: <AuthLayout />,
@@ -27,13 +33,32 @@ export const routes = [
     ],
   },
   {
-    element: <RequireAuth />,
+    element: <AppLayout />,
     children: [
+      // Públicas: partidas públicas e convites abrem sem login (decisão do roadmap).
+      { path: '/explorar', lazy: () => explore().then((m) => ({ Component: m.ExplorePage })) },
       {
-        element: <AppLayout />,
+        path: '/partidas/:matchId',
+        lazy: () => detail().then((m) => ({ Component: m.MatchDetailPage })),
+      },
+      { path: '/convite/:token', lazy: () => detail().then((m) => ({ Component: m.InvitePage })) },
+      {
+        element: <RequireAuth />,
         children: [
           { path: '/', element: <HomePage /> },
           { path: '/perfil', element: <ProfilePage /> },
+          {
+            path: '/minhas-partidas',
+            lazy: () => mine().then((m) => ({ Component: m.MyMatchesPage })),
+          },
+          {
+            path: '/partidas/nova',
+            lazy: () => form().then((m) => ({ Component: m.NewMatchPage })),
+          },
+          {
+            path: '/partidas/:matchId/editar',
+            lazy: () => form().then((m) => ({ Component: m.EditMatchPage })),
+          },
         ],
       },
     ],

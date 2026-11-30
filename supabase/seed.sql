@@ -1,13 +1,4 @@
--- Dados fictícios para desenvolvimento local. Não usar em produção.
-insert into public.cities (name, state_code, slug) values
-  ('São Paulo', 'SP', 'sao-paulo-sp'),
-  ('Rio de Janeiro', 'RJ', 'rio-de-janeiro-rj'),
-  ('Belo Horizonte', 'MG', 'belo-horizonte-mg'),
-  ('Curitiba', 'PR', 'curitiba-pr'),
-  ('Porto Alegre', 'RS', 'porto-alegre-rs'),
-  ('Salvador', 'BA', 'salvador-ba'),
-  ('Recife', 'PE', 'recife-pe'),
-  ('Fortaleza', 'CE', 'fortaleza-ce'),
-  ('Brasília', 'DF', 'brasilia-df'),
-  ('Goiânia', 'GO', 'goiania-go')
-on conflict do nothing;
+-- Dados para desenvolvimento local. Não usar em produção.
+-- As cidades (52 municípios de Rondônia, piloto) são cadastradas pela
+-- migration 20261130012200_venues_matches, então existem em todos os ambientes.
+-- Locais e partidas dependem de um usuário: crie pela interface depois do cadastro.

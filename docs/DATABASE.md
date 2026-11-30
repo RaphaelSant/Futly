@@ -9,6 +9,7 @@ Migrations em `supabase/migrations`. Nunca altere o schema só pelo Dashboard: c
 ### `cities`
 
 Cidades suportadas (multi-cidade desde o início). Leitura pública das ativas; escrita só por admin.
+Piloto: os 52 municípios de Rondônia, cadastrados pela migration `20261130012200_venues_matches`.
 
 | Coluna         | Tipo        | Notas            |
 | -------------- | ----------- | ---------------- |
@@ -72,10 +73,54 @@ Público para leitura (URL não listável), 2 MB, JPEG/PNG/WEBP. Escrita/remoç�
 > **Limitação conhecida:** como o bucket é público, a foto de um perfil `private` ainda é acessível
 > por quem tiver a URL exata. Avaliar bucket privado com URLs assinadas se isso virar requisito.
 
-## Próximas tabelas (Etapa 2+)
+## Etapa 2 (migration `20261130012200_venues_matches`)
 
-`venues` (com PostGIS `geography(Point, 4326)` + índice GiST), `matches`, `match_participants`
-(único em `match_id, user_id`, inscrição via RPC transacional), `teams`, `team_members`,
-`match_events`, `match_results`, `player_statistics` (projeção recalculável), `notifications`,
-`reports`, `audit_logs`. Monetização (Asaas): `billing_plans`, `asaas_customers`, `subscriptions`,
-`payments`, `payment_webhook_events`, `user_entitlements`.
+PostGIS instalado no schema `extensions`.
+
+### `venues`
+
+Campos e arenas. `latitude`/`longitude` são escritas pelo cliente; `location`
+(`geography(Point, 4326)`) é coluna gerada com índice GiST.
+
+- SELECT (visitante e logado): `approved`, ou do próprio criador, ou admin.
+- INSERT: logado; `created_by` vem da sessão. O cliente **não** escreve `moderation_status`
+  (GRANT por coluna). Pós-moderação: entra `approved`; admin rejeita via SQL.
+- UPDATE: criador ou admin, mesmas colunas. Sem DELETE.
+
+### `matches`
+
+`starts_at`/`ends_at` em `timestamptz` (término > início, até 12 h), `capacity` 2–60,
+`price_cents` inteiro (0–100000, só informativo), `skill_level` nulo = todos os níveis,
+`visibility` (`public`/`private`), `status` (`scheduled`/`cancelled`/`finished`).
+
+- SELECT: públicas para todos (inclusive visitante); privadas só o organizador ou admin.
+- INSERT: logado como organizador (`organizer_id` vem da sessão), com local visível para ele.
+- UPDATE: organizador ou admin. Trigger `validate_match`: sem datas no passado, organizador
+  imutável, só `scheduled → cancelled`, partida cancelada/encerrada não muda mais. Erros
+  `FUTLY:<código>` são traduzidos em `packages/supabase/src/errors.ts`.
+- Sem DELETE: a partida é cancelada.
+
+### `match_invites`
+
+Um token por partida, criado por trigger. Só o organizador lê. O visitante com o link usa
+`get_match_by_invite(token)` (SECURITY DEFINER **intencional**: abre a partida, inclusive privada,
+para quem tem o token exato).
+
+### `audit_logs`
+
+Trigger em `matches` registra mudanças de status, capacidade, horário, local e visibilidade.
+Cliente não escreve; só admin lê.
+
+### `match_listings` (view) e `search_matches` (RPC)
+
+`match_listings` junta partida, local, cidade e o nome do organizador
+(`private.profile_display_name`). É `security_invoker`: respeita o RLS de quem consulta.
+`search_matches` filtra partidas públicas agendadas por raio (`ST_DWithin`, 1–200 km), cidade,
+modalidade, nível e período; também é SECURITY INVOKER.
+
+## Próximas tabelas (Etapa 3+)
+
+`match_participants` (único em `match_id, user_id`, inscrição via RPC transacional), `teams`,
+`team_members`, `match_events`, `match_results`, `player_statistics` (projeção recalculável),
+`notifications`, `reports`. Monetização (Asaas): `billing_plans`, `asaas_customers`,
+`subscriptions`, `payments`, `payment_webhook_events`, `user_entitlements`.

@@ -10,10 +10,17 @@
 - [x] Mobile: login, cadastro, sessão persistida, tela inicial com perfil
 - [ ] Validação do produto antes de avançar para a Etapa 2
 
-## Etapa 2 — Locais e partidas
+## Etapa 2 — Locais e partidas 🚧 (em andamento)
 
-`venues` com PostGIS, mapa web (Leaflet + OSM) e mobile, busca por proximidade e filtros,
-criação/edição de partidas públicas e privadas, link de convite.
+- [x] Banco: `venues` (PostGIS `geography` + GiST), `matches`, `match_invites`, `audit_logs`,
+      view `match_listings`, RPCs `search_matches` e `get_match_by_invite`
+- [x] RLS + testes pgTAP (22 asserções em `002_venues_matches_rls.test.sql`)
+- [x] Cidades piloto: os 52 municípios de Rondônia (as fictícias foram removidas)
+- [x] Web: explorar com mapa (Leaflet + OSM) e lista, filtros (cidade, raio, data, modalidade,
+      nível), "perto de mim", detalhe, criar/editar/cancelar partida, cadastro de local com mapa,
+      link de compartilhamento e convite para partida privada, "Minhas partidas"
+- [ ] Mobile: lista, detalhe e mapa de partidas
+- [ ] Validação do produto
 
 ## Etapa 3 — Inscrições e equipes
 
@@ -46,15 +53,30 @@ idempotentes, entitlements, homologação em Sandbox.
 | 10  | Confirmação de e-mail desligada **apenas no ambiente local**   | Agiliza o desenvolvimento; ligar em staging/produção.         |
 | 11  | Rotas web em português (`/entrar`, `/cadastro`, `/perfil`)     | Público brasileiro.                                           |
 
+## Decisões da Etapa 2 (propostas do roadmap adotadas)
+
+| #   | Decisão                                                                           | Motivo                                                 |
+| --- | --------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 12  | Partidas públicas visíveis sem login; participar exige login                      | Descoberta sem fricção (pendência nº 3).               |
+| 13  | Partida privada abre por link com token (`/convite/:token`)                       | Simples e seguro para o MVP (pendência nº 4).          |
+| 14  | Cidade piloto: estado de Rondônia (52 municípios)                                 | Definido pelo produto (pendência nº 2).                |
+| 15  | Locais com pós-moderação: entram aprovados, admin pode rejeitar                   | Organizador cadastra e publica na hora.                |
+| 16  | Valor por jogador só informativo, em centavos                                     | Pendência nº 9; sem cobrança no MVP.                   |
+| 17  | Partida não é apagada, é cancelada (sem reabrir)                                  | Histórico e auditoria.                                 |
+| 18  | Nome do organizador aparece no card mesmo com perfil não público                  | Quem publica a partida se identifica como organizador. |
+| 19  | Mapas: Leaflet + tiles do OpenStreetMap; sem geocodificação (ponto marcado à mão) | Provedor de produção ainda pendente (nº 10).           |
+| 20  | Localização do usuário só sob demanda e só na memória da página                   | LGPD: nada é salvo nem vai para a URL.                 |
+
 ## Decisões pendentes (seção 17 da especificação)
 
 1. Domínio definitivo.
-2. Cidade piloto (o seed atual traz capitais fictícias para desenvolvimento).
-3. Partidas públicas exigem login para **visualizar**? (proposta: visualizar sem login, participar com login).
-4. Partidas privadas: convite por link ou por comunidade? (proposta: link com token).
+2. ~~Cidade piloto~~ → Rondônia (decisão 14).
+3. ~~Partidas públicas exigem login para visualizar?~~ → não (decisão 12).
+4. ~~Partidas privadas: link ou comunidade?~~ → link com token (decisão 13).
 5. Check-in: organizador, QR Code ou ambos? (proposta MVP: organizador).
 6. Quem registra eventos da súmula? (proposta MVP: organizador e co-organizadores).
 7. Eventos exigem confirmação dos jogadores? (proposta MVP: não; jogadores podem sinalizar divergência).
 8. Tratamento de abandono de partida.
-9. Valor por participante: só informativo no MVP? (proposta: sim).
-10. Provedor de mapas/geocodificação em produção.
+9. ~~Valor por participante~~ → só informativo (decisão 16).
+10. Provedor de mapas/geocodificação em produção (hoje: tiles OSM, sem geocodificação; o uso intenso
+    dos tiles públicos do OSM não é permitido pela política deles).
