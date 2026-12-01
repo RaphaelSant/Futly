@@ -55,8 +55,16 @@ pagamento.
      `PAYMENT_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `PAYMENT_CHARGEBACK_DISPUTE`,
      `PAYMENT_CREATED`, `PAYMENT_UPDATED`, `PAYMENT_DELETED`, `SUBSCRIPTION_DELETED`,
      `SUBSCRIPTION_INACTIVATED`
-5. Agende a conciliação (ex.: a cada hora) com `POST .../functions/v1/reconcile-asaas` e o header
-   `x-cron-secret: <RECONCILE_CRON_SECRET>` (pg_cron + pg_net ou agendador externo).
+5. Ative a conciliação de hora em hora. O job `reconcile-asaas-hourly` (pg_cron + pg_net) já vem
+   na migração `20261201002614_schedule_reconcile_asaas.sql` e só chama a função quando os dois
+   segredos abaixo existem no Vault (SQL Editor):
+
+   ```sql
+   select vault.create_secret('https://<projeto>.supabase.co', 'project_url');
+   select vault.create_secret('<RECONCILE_CRON_SECRET>', 'reconcile_cron_secret');
+   ```
+
+   Confira as execuções em `cron.job_run_details` e as respostas em `net._http_response`.
 
 ## Roteiro de homologação (spec 12)
 

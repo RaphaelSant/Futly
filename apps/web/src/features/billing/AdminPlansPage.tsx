@@ -142,6 +142,7 @@ export function AdminPlansPage() {
   const plans = useBillingPlans();
 
   if (admin.isPending || plans.isPending) return <Skeleton className="h-96 w-full" />;
+  if (admin.isError) return <Alert tone="error">{admin.error.message}</Alert>;
   if (!admin.data) return <Alert tone="error">Área restrita a administradores.</Alert>;
   if (plans.isError) return <Alert tone="error">{plans.error.message}</Alert>;
 

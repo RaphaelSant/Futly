@@ -94,7 +94,7 @@ export async function cancelProSubscription(client: FutlyClient): Promise<void> 
 
 export async function isCurrentUserAdmin(client: FutlyClient): Promise<boolean> {
   const { data, error } = await client.rpc('current_user_is_admin');
-  if (error) return false;
+  if (error) throw toDataError(error);
   return data === true;
 }
 
