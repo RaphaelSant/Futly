@@ -1,0 +1,17 @@
+# Deploy do app web (Vite). O app mobile (Expo) não é publicado no Netlify.
+# No painel do Netlify, deixe "Base directory" e "Package directory" vazios para
+# este arquivo ser lido; ele substitui o comando e a pasta definidos no painel.
+
+[build]
+  base = ""
+  command = "pnpm --filter @futly/web build"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# SPA: qualquer rota (/planos, /convite/:token...) abre o index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
