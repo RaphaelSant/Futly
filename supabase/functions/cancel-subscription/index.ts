@@ -2,7 +2,7 @@
 // O benefício continua até o fim do período já pago: o status final chega
 // pelo webhook SUBSCRIPTION_DELETED (fonte da verdade), não por esta resposta.
 import {
-  AsaasError,
+  describeAsaasFailure,
   adminClient,
   asaas,
   asaasConfig,
@@ -41,8 +41,7 @@ Deno.serve(async (req) => {
       `/subscriptions/${encodeURIComponent(subscription.provider_subscription_id)}`,
     );
   } catch (error) {
-    const detail =
-      error instanceof AsaasError ? `${error.status} ${error.codes.join(',')}` : 'network';
+    const detail = describeAsaasFailure(error);
     console.error(`cancel-subscription: falha no Asaas (${detail})`);
     return fail('provider_unavailable', 502);
   }

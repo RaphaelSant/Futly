@@ -62,9 +62,22 @@ export class AsaasError extends Error {
   constructor(
     readonly status: number,
     readonly codes: string[],
+    /** Descrições que o Asaas devolve (ex.: qual campo é inválido); sem dados pessoais. */
+    readonly descriptions: string[] = [],
   ) {
     super(`Asaas respondeu ${status}`);
   }
+}
+
+/** Resumo de uma falha na chamada ao Asaas, seguro para log (até 500 caracteres). */
+export function describeAsaasFailure(error: unknown): string {
+  const text =
+    error instanceof AsaasError
+      ? `${error.status} ${error.codes.join(',')}${
+          error.descriptions.length ? ` | ${error.descriptions.join(' | ')}` : ''
+        }`
+      : `erro de rede/resposta: ${error instanceof Error ? error.message : String(error)}`;
+  return text.slice(0, 500);
 }
 
 /** Chamada à API do Asaas. Nunca registra a chave nem o corpo completo. */
@@ -84,12 +97,21 @@ export async function asaas<T>(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const text = await response.text();
-  const parsed = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  let parsed: Record<string, unknown> = {};
+  try {
+    parsed = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  } catch {
+    // Resposta que não é JSON (ex.: página de erro do proxy).
+    if (response.ok) throw new Error(`resposta não JSON do Asaas (HTTP ${response.status})`);
+  }
   if (!response.ok) {
-    const errors = Array.isArray(parsed.errors) ? (parsed.errors as Array<{ code?: string }>) : [];
+    const errors = Array.isArray(parsed.errors)
+      ? (parsed.errors as Array<{ code?: string; description?: string }>)
+      : [];
     throw new AsaasError(
       response.status,
-      errors.map((e) => e.code ?? 'unknown'),
+      errors.length ? errors.map((e) => e.code ?? 'unknown') : ['sem_corpo_json'],
+      errors.map((e) => e.description ?? '').filter(Boolean),
     );
   }
   return parsed as T;

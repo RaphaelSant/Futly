@@ -3,6 +3,7 @@
 // aqui no servidor (spec 3.3 e 3.7). O retorno é apenas a URL do checkout.
 import {
   AsaasError,
+  describeAsaasFailure,
   adminClient,
   asaas,
   asaasConfig,
@@ -149,8 +150,7 @@ Deno.serve(async (req) => {
     return json({ url: checkout.link });
   } catch (error) {
     await db.from('billing_checkouts').update({ status: 'failed' }).eq('id', attempt.id);
-    const detail =
-      error instanceof AsaasError ? `${error.status} ${error.codes.join(',')}` : 'network';
+    const detail = describeAsaasFailure(error);
     console.error(`create-asaas-checkout: falha no Asaas (${detail})`);
     return fail('provider_unavailable', 502);
   }
