@@ -10,6 +10,27 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Cabeçalhos de segurança.
+# - X-Frame-Options/frame-ancestors: impede o site de ser embutido (clickjacking).
+# - Permissions-Policy: só a localização (busca por perto, sob demanda) fica liberada.
+# - CSP em modo Report-Only: o navegador só avisa no console o que seria bloqueado.
+#   Depois de validar que nada legítimo aparece, troque para Content-Security-Policy.
+#   Origens: Supabase (API, Realtime, avatares) e tiles do OpenStreetMap.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(self), camera=(), microphone=(), payment=(), usb=()"
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://girrtxcryyjqdnfwjwpz.supabase.co; font-src 'self' data:; connect-src 'self' https://girrtxcryyjqdnfwjwpz.supabase.co wss://girrtxcryyjqdnfwjwpz.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+
+# Arquivos com hash no nome nunca mudam: cache longo.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # SPA: qualquer rota (/planos, /convite/:token...) abre o index.html.
 [[redirects]]
   from = "/*"

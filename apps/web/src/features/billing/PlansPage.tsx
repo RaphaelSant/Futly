@@ -1,5 +1,5 @@
 import { formatPriceCents } from '@futly/shared';
-import type { BillingPlan, BillingStatus } from '@futly/supabase';
+import { isTrustedCheckoutUrl, type BillingPlan, type BillingStatus } from '@futly/supabase';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Alert, Button, Card, Skeleton, Spinner } from '../../components/ui';
@@ -198,17 +198,20 @@ export function PlansPage() {
 
       <CheckoutReturn result={result} status={status.data} />
       {user && status.data && <CurrentPlan status={status.data} />}
-      {status.data?.pending_checkout_url && !status.data.is_pro && result !== 'sucesso' && (
-        <Alert tone="info">
-          Você tem um pagamento iniciado.{' '}
-          <a
-            href={status.data.pending_checkout_url}
-            className="font-semibold text-primary hover:underline"
-          >
-            Continuar pagamento
-          </a>
-        </Alert>
-      )}
+      {status.data?.pending_checkout_url &&
+        isTrustedCheckoutUrl(status.data.pending_checkout_url) &&
+        !status.data.is_pro &&
+        result !== 'sucesso' && (
+          <Alert tone="info">
+            Você tem um pagamento iniciado.{' '}
+            <a
+              href={status.data.pending_checkout_url}
+              className="font-semibold text-primary hover:underline"
+            >
+              Continuar pagamento
+            </a>
+          </Alert>
+        )}
 
       {plans.isPending ? (
         <div className="grid gap-4 md:grid-cols-3">

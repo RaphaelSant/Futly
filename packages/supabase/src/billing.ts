@@ -83,8 +83,26 @@ export async function startProCheckout(client: FutlyClient, planCode: string): P
     body: { plan_code: planCode },
   });
   if (error) throw await functionError(error);
-  if (!data?.url) throw new FutlyDataError(FUNCTION_ERRORS.checkout_failed!);
+  if (!data?.url || !isTrustedCheckoutUrl(data.url)) {
+    throw new FutlyDataError(FUNCTION_ERRORS.checkout_failed!);
+  }
   return data.url;
+}
+
+/**
+ * Só redireciona para páginas de pagamento do Asaas (https, domínio asaas.com).
+ * Defesa extra: mesmo que a resposta seja adulterada, o usuário não vai para outro site.
+ */
+export function isTrustedCheckoutUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === 'https:' &&
+      (parsed.hostname === 'asaas.com' || parsed.hostname.endsWith('.asaas.com'))
+    );
+  } catch {
+    return false;
+  }
 }
 
 export async function cancelProSubscription(client: FutlyClient): Promise<void> {
