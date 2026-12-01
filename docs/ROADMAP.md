@@ -78,10 +78,9 @@
 - [x] Web: `/planos` (termos antes de contratar, retorno do checkout aguardando o webhook,
       cancelamento) e `/admin/planos`; mobile mostra o status do plano
 - [x] Testes pgTAP (20 asserções em `006_billing.test.sql`) e de interface
-- [ ] Cadastrar os secrets do Sandbox e o webhook no Asaas (passo a passo em `docs/BILLING.md`)
+- [x] Cadastrar os secrets do Sandbox e o webhook no Asaas (passo a passo em `docs/BILLING.md`)
 - [ ] Homologação de ponta a ponta no Sandbox (roteiro em `docs/BILLING.md`)
-- [x] Agendar a conciliação (`reconcile-asaas`, de hora em hora via pg_cron; falta cadastrar os
-      segredos no Vault)
+- [x] Agendar a conciliação (`reconcile-asaas`, de hora em hora via pg_cron, segredos no Vault)
 - [ ] Recursos exclusivos do PRO (hoje o PRO só remove o limite, que está desligado)
 - [ ] Lançamento: termos de uso e política de privacidade, testes em aparelhos, monitoramento,
       publicação web e lojas
