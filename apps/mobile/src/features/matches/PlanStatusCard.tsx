@@ -33,15 +33,13 @@ export function PlanStatusCard() {
       <Text style={styles.title}>{s.is_pro ? s.plan_name : 'Gratuito'}</Text>
       {s.is_pro && until && (
         <Text style={styles.muted}>
-          {s.cancel_at_period_end ? `Cancelado · PRO até ${until}` : `Renova em ${until}`}
+          {s.cancel_at_period_end ? `PRO até ${until}` : `Renova em ${until}`}
         </Text>
       )}
       {s.subscription_status === 'past_due' && (
         <Text style={[styles.muted, { color: colors.warning }]}>Pagamento em atraso.</Text>
       )}
-      {!s.is_pro && (
-        <Text style={styles.muted}>Assinaturas são gerenciadas no FUTLY pelo site.</Text>
-      )}
+      {!s.is_pro && <Text style={styles.muted}>O PRO é contratado no FUTLY pelo site.</Text>}
     </View>
   );
 }

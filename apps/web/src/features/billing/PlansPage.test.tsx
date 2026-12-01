@@ -82,9 +82,9 @@ function renderPage(userId: string | null) {
 }
 
 describe('PlansPage', () => {
-  it('visitante é convidado a entrar para assinar', () => {
+  it('visitante é convidado a entrar para contratar', () => {
     renderPage(null);
-    expect(screen.getByRole('link', { name: 'Entre para assinar' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Entre para contratar' })).toHaveAttribute(
       'href',
       '/entrar',
     );
@@ -92,7 +92,7 @@ describe('PlansPage', () => {
 
   it('só assina depois de aceitar as condições de cobrança', async () => {
     renderPage('u1');
-    const subscribe = screen.getByRole('button', { name: 'Assinar PRO Mensal' });
+    const subscribe = screen.getByRole('button', { name: 'Pagar PRO Mensal com Pix' });
     expect(subscribe).toBeDisabled();
     await userEvent.click(screen.getByLabelText(/Li e aceito as condições/));
     await userEvent.click(subscribe);

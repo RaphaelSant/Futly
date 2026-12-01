@@ -43,7 +43,8 @@ function CurrentPlan({ status }: { status: BillingStatus }) {
         <p className="mt-1 text-2xl font-black">{status.plan_name}</p>
         {status.cancel_at_period_end || status.subscription_status === 'canceled' ? (
           <p className="mt-1 text-sm text-text-secondary">
-            Assinatura cancelada. Você continua PRO até {until ?? 'o fim do período pago'}.
+            PRO válido até {until ?? 'o fim do período pago'}. Não há renovação automática: depois
+            dessa data, é só pagar um novo período.
           </p>
         ) : status.subscription_status === 'past_due' ? (
           <Alert tone="warning">
@@ -139,7 +140,7 @@ function PlanCard({
                 disabled={!accepted}
                 onClick={() => checkout.mutate(plan.code)}
               >
-                Assinar {plan.name.replace('FUTLY ', '')}
+                Pagar {plan.name.replace('FUTLY ', '')} com Pix
               </Button>
               {checkout.isError && <Alert tone="error">{checkout.error.message}</Alert>}
             </>
@@ -150,7 +151,7 @@ function PlanCard({
             state={{ from: '/planos' }}
             className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-on-primary hover:bg-primary-hover"
           >
-            Entre para assinar
+            Entre para contratar
           </Link>
         )
       ) : null}
@@ -231,24 +232,21 @@ export function PlansPage() {
 
       {user && !status.data?.is_pro && (
         <Card className="flex flex-col gap-3">
-          <h2 className="text-base font-bold">Antes de assinar</h2>
+          <h2 className="text-base font-bold">Antes de pagar</h2>
           <ul className="list-disc space-y-1 pl-5 text-sm text-text-secondary">
             <li>
-              O pagamento é feito no ambiente seguro do Asaas (Pix ou cartão). O FUTLY não vê nem
-              guarda dados do cartão.
+              O pagamento é por Pix, no ambiente seguro do Asaas. O FUTLY não vê nem guarda seus
+              dados bancários.
             </li>
             <li>
-              A assinatura renova automaticamente a cada mês ou ano, no mesmo valor, até você
-              cancelar.
+              Cada pagamento libera o PRO por 1 mês ou 1 ano, conforme o plano. Não há renovação nem
+              cobrança automática.
             </li>
             <li>
-              Você pode cancelar quando quiser aqui nesta página; o PRO continua até o fim do
-              período já pago.
+              Quando o período terminar, o PRO é encerrado e você pode pagar um novo período aqui
+              nesta página.
             </li>
-            <li>
-              Pagamento em atraso tem tolerância de alguns dias; depois disso o PRO é suspenso.
-              Estornos encerram o PRO na hora.
-            </li>
+            <li>Estornos encerram o PRO na hora.</li>
             <li>O PRO só é ativado depois que o Asaas confirma o pagamento.</li>
           </ul>
           <label className="flex cursor-pointer items-start gap-2 text-sm font-semibold">
@@ -258,7 +256,7 @@ export function PlansPage() {
               checked={accepted}
               onChange={(e) => setAccepted(e.target.checked)}
             />
-            Li e aceito as condições de cobrança, renovação e cancelamento.
+            Li e aceito as condições de pagamento e de duração do PRO.
           </label>
         </Card>
       )}

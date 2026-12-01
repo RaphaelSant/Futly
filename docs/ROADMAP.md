@@ -144,15 +144,16 @@
 
 ## Decisões da Etapa 5
 
-| #   | Decisão                                                                         | Motivo                                                  |
-| --- | ------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| 39  | Asaas Checkout hospedado, recorrente (mensal/anual), Pix e cartão               | Spec 3.7: o FUTLY não toca em dados de cartão nem CPF.  |
-| 40  | PRO a R$ 9,90/mês ou R$ 99,00/ano (editável em `/admin/planos`)                 | Definido pelo produto.                                  |
-| 41  | Gratuito sem limite de partidas por enquanto (`monthly_match_limit` nulo)       | Definido pelo produto; o limite já é aplicado no banco. |
-| 42  | PRO só com `PAYMENT_CONFIRMED`/`PAYMENT_RECEIVED`; retorno do checkout não vale | Spec 3.3/3.4.                                           |
-| 43  | Tolerância de atraso de 3 dias (`app_settings.billing.grace_days`)              | Spec 2: período configurável.                           |
-| 44  | Cancelar mantém o PRO até o fim do período pago; estorno revoga na hora         | Spec 2 e 3.7.                                           |
-| 45  | Mobile não vende assinatura; contratação só no web                              | Regras da App Store e do Google Play.                   |
+| #   | Decisão                                                                           | Motivo                                                  |
+| --- | --------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 39  | Asaas Checkout hospedado, recorrente (mensal/anual), Pix e cartão                 | Spec 3.7: o FUTLY não toca em dados de cartão nem CPF.  |
+| 40  | PRO a R$ 9,90/mês ou R$ 99,00/ano (editável em `/admin/planos`)                   | Definido pelo produto.                                  |
+| 41  | Gratuito sem limite de partidas por enquanto (`monthly_match_limit` nulo)         | Definido pelo produto; o limite já é aplicado no banco. |
+| 42  | PRO só com `PAYMENT_CONFIRMED`/`PAYMENT_RECEIVED`; retorno do checkout não vale   | Spec 3.3/3.4.                                           |
+| 43  | Tolerância de atraso de 3 dias (`app_settings.billing.grace_days`)                | Spec 2: período configurável.                           |
+| 44  | Cancelar mantém o PRO até o fim do período pago; estorno revoga na hora           | Spec 2 e 3.7.                                           |
+| 45  | Mobile não vende assinatura; contratação só no web                                | Regras da App Store e do Google Play.                   |
+| 46  | PRO vendido só por Pix avulso (1 mês/1 ano, sem renovação); substitui a 39 e a 44 | Checkout do Asaas: Pix só avulso; recorrente só cartão. |
 
 ## Decisões pendentes (seção 17 da especificação)
 

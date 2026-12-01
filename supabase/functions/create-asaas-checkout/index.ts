@@ -1,4 +1,6 @@
-// Cria a sessão de Checkout do Asaas para assinar o FUTLY PRO.
+// Cria a sessão de Checkout do Asaas para comprar um período do FUTLY PRO.
+// Pagamento só por Pix avulso (decisão 46): o checkout do Asaas só aceita cartão
+// em cobrança recorrente; cada Pix pago libera um período sem renovação.
 // O cliente envia só o código do plano; preço, ciclo e usuário são resolvidos
 // aqui no servidor (spec 3.3 e 3.7). O retorno é apenas a URL do checkout.
 import {
@@ -12,7 +14,6 @@ import {
   fail,
   json,
   requestUser,
-  todayInPortoVelho,
 } from '../_shared/billing.ts';
 
 const CHECKOUT_MINUTES = 60;
@@ -107,15 +108,10 @@ Deno.serve(async (req) => {
     .single();
   if (insertError || !attempt) return fail('checkout_failed', 500);
 
-  const billingTypes = (env('ASAAS_CHECKOUT_BILLING_TYPES') ?? 'CREDIT_CARD,PIX')
-    .split(',')
-    .map((t) => t.trim())
-    .filter(Boolean);
-
   try {
     const checkout = await asaas<AsaasCheckout>(config, 'POST', '/checkouts', {
-      billingTypes,
-      chargeTypes: ['RECURRENT'],
+      billingTypes: ['PIX'],
+      chargeTypes: ['DETACHED'],
       minutesToExpire: CHECKOUT_MINUTES,
       externalReference: attempt.id,
       callback: {
@@ -126,17 +122,13 @@ Deno.serve(async (req) => {
       items: [
         {
           name: plan.name.slice(0, 30),
-          description: (plan.description ?? 'Assinatura FUTLY PRO').slice(0, 150),
+          description: (plan.description ?? 'FUTLY PRO').slice(0, 150),
           quantity: 1,
           value: plan.price_cents / 100,
           externalReference: plan.code,
           imageBase64: env('ASAAS_ITEM_IMAGE_BASE64') ?? DEFAULT_ITEM_IMAGE,
         },
       ],
-      subscription: {
-        cycle: plan.billing_cycle === 'yearly' ? 'YEARLY' : 'MONTHLY',
-        nextDueDate: todayInPortoVelho(),
-      },
     });
 
     if (!checkout.link) throw new AsaasError(502, ['missing_link']);

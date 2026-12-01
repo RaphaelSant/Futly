@@ -1,7 +1,8 @@
 # Cobrança (Asaas) — configuração e homologação
 
-O FUTLY cobra o PRO pelo **Asaas Checkout** (página hospedada pelo Asaas, Pix e cartão, cobrança
-recorrente mensal ou anual). Toda chamada ao Asaas acontece nas Edge Functions; a chave da API
+O FUTLY vende o PRO pelo **Asaas Checkout** (página hospedada pelo Asaas) **só por Pix avulso**:
+cada pagamento libera 1 mês ou 1 ano de PRO, sem renovação automática (decisão 46). O checkout do
+Asaas só aceita cartão em cobrança recorrente, e Pix só como cobrança avulsa (`DETACHED`). Toda chamada ao Asaas acontece nas Edge Functions; a chave da API
 nunca vai para o web ou o app. O acesso PRO só é liberado quando o **webhook** confirma o
 pagamento.
 
@@ -13,7 +14,7 @@ pagamento.
 | `create-asaas-checkout`     | Valida o usuário e o plano no servidor, cria o checkout e devolve só a URL.                   |
 | `asaas-webhook`             | Valida o header `asaas-access-token`, grava o evento uma vez e processa.                      |
 | `process_asaas_event` (SQL) | Processamento transacional e idempotente; concede/remove o PRO.                               |
-| `cancel-subscription`       | Cancela no Asaas; o PRO segue até o fim do período pago.                                      |
+| `cancel-subscription`       | Só para assinaturas recorrentes (não vendidas hoje); o PRO segue até o fim do período.        |
 | `reconcile-asaas`           | Reprocessa falhas, confere assinaturas no Asaas e expira períodos.                            |
 | `user_entitlements`         | Fonte do "é PRO?" (`private.has_entitlement`).                                                |
 
@@ -24,9 +25,12 @@ pagamento.
 - **Ordem dos eventos não é garantida.** Um pagamento que chega antes do vínculo do cliente fica
   como `failed` e é reprocessado quando o `CHECKOUT_PAID` chega ou na conciliação.
 - **Idempotência:** `provider_event_id` é único; reprocessar um evento tratado não muda nada.
-- **Atraso** (`PAYMENT_OVERDUE`): status `past_due`; o PRO continua por `billing.grace_days` (3)
-  dias após o fim do período.
-- **Cancelamento** (`SUBSCRIPTION_DELETED`/`INACTIVATED`): PRO até `current_period_end`.
+- **Pix avulso:** cada cobrança paga cria um período (`subscriptions` com
+  `provider_subscription_id` nulo e `cancel_at_period_end = true`). O período começa no pagamento e
+  termina em `current_period_end`, **sem tolerância**; `expire_billing_periods` o encerra.
+- **Novo período:** só depois que o atual vence (enquanto é PRO, o checkout responde `already_pro`).
+- **Recorrente (legado, não vendido):** atraso tem tolerância de `billing.grace_days` (3) dias;
+  cancelamento mantém o PRO até `current_period_end`.
 - **Estorno/chargeback:** PRO revogado na hora.
 - **Payload mínimo:** o webhook guarda só ids, status, valores e datas (sem nome, CPF, e-mail ou
   cartão).
@@ -34,18 +38,19 @@ pagamento.
 
 ## Ativar no Sandbox
 
-1. Crie a conta em <https://sandbox.asaas.com> e gere a **chave de API** (Integrações).
+1. Crie a conta em <https://sandbox.asaas.com>, gere a **chave de API** (Integrações; começa com
+   `$aact_hmlg_`), cadastre uma **chave Pix** (Pix → Minhas chaves; a aleatória serve) e preencha o
+   **Site** da conta com o domínio do `APP_URL`.
 2. Gere um token aleatório para o webhook, por exemplo `openssl rand -hex 32`.
 3. No Supabase, **Edge Functions → Secrets** (ou `npx supabase secrets set ...`), cadastre:
 
-   | Secret                         | Valor                                              |
-   | ------------------------------ | -------------------------------------------------- |
-   | `ASAAS_API_KEY`                | chave do Sandbox                                   |
-   | `ASAAS_BASE_URL`               | `https://api-sandbox.asaas.com/v3`                 |
-   | `ASAAS_WEBHOOK_TOKEN`          | o token do passo 2                                 |
-   | `APP_URL`                      | URL do web (ex.: `http://localhost:5173`)          |
-   | `RECONCILE_CRON_SECRET`        | outro token aleatório (para agendar a conciliação) |
-   | `ASAAS_CHECKOUT_BILLING_TYPES` | opcional; padrão `CREDIT_CARD,PIX`                 |
+   | Secret                  | Valor                                              |
+   | ----------------------- | -------------------------------------------------- |
+   | `ASAAS_API_KEY`         | chave do Sandbox                                   |
+   | `ASAAS_BASE_URL`        | `https://api-sandbox.asaas.com/v3`                 |
+   | `ASAAS_WEBHOOK_TOKEN`   | o token do passo 2                                 |
+   | `APP_URL`               | URL do web (ex.: `http://localhost:5173`)          |
+   | `RECONCILE_CRON_SECRET` | outro token aleatório (para agendar a conciliação) |
 
 4. No Asaas Sandbox, **Integrações → Webhooks**, crie um webhook:
    - URL: `https://<projeto>.supabase.co/functions/v1/asaas-webhook`
@@ -68,15 +73,14 @@ pagamento.
 
 ## Roteiro de homologação (spec 12)
 
-1. Assinar o PRO Mensal com Pix → PRO liberado só após o webhook.
-2. Assinar com cartão de teste do Sandbox.
+1. Pagar o PRO Mensal com Pix → PRO liberado só após o webhook, válido por 1 mês.
+2. Pagar o PRO Anual com Pix → válido por 1 ano.
 3. Abandonar o checkout até expirar → `CHECKOUT_EXPIRED`, nada liberado.
 4. Reenviar o mesmo webhook pelo painel do Asaas → sem duplicidade (`payments` e `subscriptions`).
-5. Cancelar em `/planos` → PRO até o fim do período.
-6. Simular atraso (cobrança vencida) → `past_due` e tolerância.
-7. Estornar a cobrança → PRO revogado.
-8. Desligar o webhook, pagar, religar e rodar a conciliação → evento recuperado.
-9. Conferir em `payment_webhook_events` (admin) se não há dados pessoais no payload.
+5. Tentar pagar de novo sendo PRO → "Você já é PRO".
+6. Estornar a cobrança → PRO revogado.
+7. Desligar o webhook, pagar, religar e rodar a conciliação → evento recuperado.
+8. Conferir em `payment_webhook_events` (admin) se não há dados pessoais no payload.
 
 ## Pontos a confirmar no Sandbox
 
@@ -84,8 +88,8 @@ A documentação do Asaas não deixa claros estes detalhes; o código trata os d
 vale conferir na primeira homologação:
 
 - Se `checkout.customer` vem preenchido no `CHECKOUT_PAID` (usado para ligar o cliente ao usuário).
-- Se `externalReference` do checkout é repassado às cobranças da assinatura.
-- Se Pix é aceito em checkout recorrente (senão, use `ASAAS_CHECKOUT_BILLING_TYPES=CREDIT_CARD`).
+- Se `externalReference` do checkout é repassado à cobrança Pix (senão, o usuário é achado pelo
+  cliente vinculado no `CHECKOUT_PAID`).
 - Se o item do checkout aceita a imagem padrão (1×1); senão defina `ASAAS_ITEM_IMAGE_BASE64`.
 
 ## Produção

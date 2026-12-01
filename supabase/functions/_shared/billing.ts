@@ -128,13 +128,3 @@ export function safeEqual(a: string, b: string): boolean {
   }
   return diff === 0;
 }
-
-/** Data de hoje (YYYY-MM-DD) no fuso de Rondônia, cidade piloto. */
-export function todayInPortoVelho(): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Porto_Velho',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
