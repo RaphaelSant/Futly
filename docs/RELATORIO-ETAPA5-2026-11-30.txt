@@ -1,0 +1,159 @@
+RELATÓRIO DE TRABALHO — FUTLY
+Data: 30/11/2026 (noite) a 01/12/2026 (madrugada, UTC)
+Repositório: github.com/RaphaelSant/Futly (branch main)
+Site: https://futlysolv.netlify.app
+Supabase: projeto girrtxcryyjqdnfwjwpz
+
+======================================================================
+1. RESUMO
+======================================================================
+- Revisão de código da Etapa 5 (cobrança Asaas) e das migrações do banco.
+- Conciliação com o Asaas agendada de hora em hora (pg_cron + pg_net).
+- Correções de bugs encontrados nas revisões.
+- Deploy do web no Netlify corrigido (estava montando o app mobile).
+- Segredos do Asaas (Sandbox) configurados e validados.
+- Logs das funções de cobrança mais detalhados para diagnosticar erros.
+- Verificação geral de segurança e correções (cabeçalhos HTTP e
+  validação do redirecionamento ao checkout).
+
+======================================================================
+2. COMMITS ENVIADOS (em ordem)
+======================================================================
+3dec65c  feat(billing): agenda a conciliação do Asaas e corrige achados da revisão
+1c1de09  chore(deploy): netlify.toml para publicar o app web
+1b76a6d  chore(db): alinha versão da migração billing_safe_external_reference com o remoto
+7e26da0  docs(roadmap): secrets do Asaas e conciliação configurados no Sandbox
+8d4a814  fix(billing): log das falhas do Asaas com a descrição do erro
+c60f47b  fix(security): cabeçalhos de segurança no Netlify e validação do checkout
+ecde1e9  feat(billing): PRO vendido só por Pix avulso (decisão 46)
+
+======================================================================
+3. REVISÕES DE CÓDIGO E CORREÇÕES
+======================================================================
+3.1 Painel admin (/admin/planos)
+    Problema: falha de rede na checagem de admin era tratada como "não é
+    admin" e ficava em cache por 10 minutos.
+    Correção: o erro agora é propagado (nova tentativa automática) e a
+    página mostra a mensagem de erro.
+
+3.2 Migração da conciliação
+    Problema evitado: a primeira versão retirava o acesso dos usuários ao
+    schema "private", o que quebraria as regras de RLS das tabelas de
+    cobrança. Corrigido antes de aplicar.
+
+3.3 Webhook do Asaas (externalReference)
+    Problema: um externalReference que não fosse UUID válido causava erro
+    e o evento falhava em toda nova tentativa.
+    Correção: função private.try_uuid() (devolve vazio em vez de erro),
+    usada em resolve_billing_user e process_asaas_event.
+    Migração: 20261201003615_billing_safe_external_reference (aplicada).
+
+======================================================================
+4. BANCO DE DADOS (Supabase)
+======================================================================
+Migrações aplicadas:
+- 20261201002614_schedule_reconcile_asaas
+  Job "reconcile-asaas-hourly" roda no minuto 7 de cada hora e chama a
+  Edge Function reconcile-asaas. URL e segredo ficam no Vault.
+- 20261201003615_billing_safe_external_reference (item 3.3)
+
+Validação: conciliação disparada manualmente respondeu HTTP 200.
+
+======================================================================
+5. EDGE FUNCTIONS
+======================================================================
+- create-asaas-checkout e cancel-subscription republicadas (versão 15)
+  com log detalhado: agora registram a descrição do erro do Asaas (qual
+  campo foi recusado) e a mensagem real das falhas de rede.
+
+======================================================================
+6. DEPLOY NO NETLIFY
+======================================================================
+Problema: o site estava configurado para o app mobile (apps/mobile,
+"expo export -p web"), que falhava por falta do react-native-web.
+Correção: netlify.toml na raiz:
+- build: pnpm --filter @futly/web build
+- publicação: apps/web/dist
+- redirecionamento de SPA (rotas como /planos funcionam ao recarregar)
+- Node 22
+Ajuste feito por você no painel: Base directory e Package directory vazios.
+Resultado: deploy funcionando.
+
+======================================================================
+7. CONFIGURAÇÃO DO ASAAS (SANDBOX)
+======================================================================
+Segredos das Edge Functions (cadastrados e validados):
+- ASAAS_API_KEY ........ chave do Sandbox ($aact_hmlg_...)
+- ASAAS_BASE_URL ....... https://api-sandbox.asaas.com/v3
+- ASAAS_WEBHOOK_TOKEN .. token próprio (igual ao do webhook no Asaas)
+- RECONCILE_CRON_SECRET  token próprio (igual ao do Vault)
+- APP_URL .............. https://futlysolv.netlify.app
+
+Vault: project_url e reconcile_cron_secret gravados.
+Webhook no Asaas: URL .../functions/v1/asaas-webhook, envio sequencial.
+
+Problemas resolvidos no caminho:
+- APP_URL faltando -> "A contratação do PRO ainda não está disponível".
+- Chave de produção com URL do Sandbox -> erro 401 invalid_environment.
+- Token da conciliação diferente entre Vault e Edge Functions -> 401.
+
+Erro "400 invalid_object" esclarecido pelo log novo: o checkout do Asaas
+só aceita cartão em cobrança recorrente, e Pix só como cobrança avulsa
+(DETACHED), exigindo uma chave Pix cadastrada. Ver seção 10.
+
+======================================================================
+8. VERIFICAÇÃO DE SEGURANÇA
+======================================================================
+Aprovado:
+- Typecheck e lint sem erros.
+- RLS ativo nas 22 tabelas; visitante não lê pagamentos; só admin altera
+  app_settings, billing_plans e cities.
+- Funções internas de cobrança não podem ser chamadas por usuários.
+- Webhook exige token (comparação de tempo constante).
+- Nenhum segredo versionado no repositório.
+- Sem padrões perigosos no web (eval, innerHTML).
+
+Corrigido:
+- Cabeçalhos de segurança no site: X-Frame-Options DENY, nosniff,
+  Referrer-Policy, Permissions-Policy (só localização), cache longo em
+  /assets e CSP em modo Report-Only. Confirmados no site publicado.
+- O site só redireciona para páginas https do asaas.com (início do
+  checkout e botão "Continuar pagamento").
+
+Avaliado e mantido:
+- minimatch (vulnerabilidade moderada): só nas ferramentas do Expo, não
+  vai para o site nem para o app.
+- 20 índices sem uso: banco ainda sem tráfego real; reavaliar depois.
+- 4 funções públicas (rankings, estatísticas, histórico, convite):
+  intencionais e respeitam a privacidade dos perfis.
+
+======================================================================
+9. PRÓXIMOS PASSOS (com você)
+======================================================================
+1. No Asaas Sandbox: cadastrar uma chave Pix e preencher o campo "Site";
+   depois clicar em "Pagar PRO Mensal com Pix" em /planos.
+2. Fazer a homologação no Sandbox (roteiro em docs/BILLING.md).
+3. Ativar "Leaked password protection" no Supabase Auth (plano pago).
+4. Usar o site alguns dias com o console aberto (F12); se não aparecer
+   aviso de Content-Security-Policy, ativar a CSP de verdade.
+5. Definir os recursos exclusivos do PRO.
+6. Para rodar testes e build nesta máquina: desativar o "Controle
+   Inteligente de Aplicativos" do Windows ou usar WSL (o Windows bloqueia
+   o binário do rolldown/Vite).
+7. Antes do lançamento: trocar para chave e URL de produção do Asaas e
+   preencher o campo "Site" também na conta de produção.
+
+======================================================================
+10. MUDANÇA PARA PIX AVULSO (decisão 46)
+======================================================================
+Decisão: o PRO é vendido só por Pix avulso. Cada pagamento libera 1 mês
+ou 1 ano de PRO, sem renovação nem cobrança automática.
+
+- Checkout (versão 16): chargeTypes DETACHED, billingTypes PIX.
+- Banco (migração 20261201023738_billing_pix_detached): o webhook trata
+  cobrança sem assinatura como período pago; o PRO termina no fim do
+  período, sem tolerância; estorno revoga na hora.
+- Web e mobile: textos "PRO válido até...", botão "Pagar ... com Pix".
+- Enquanto o usuário é PRO, não paga novo período ("Você já é PRO").
+- Teste no banco (simulação desfeita): Pix recebido -> PRO ativo por 31
+  dias; estorno -> PRO revogado.
